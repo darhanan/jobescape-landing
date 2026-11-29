@@ -3,7 +3,7 @@ document.documentElement.classList.add('js');
 (function(){
   // soft reveal on scroll (#roles → .final): headings first, then the cards of each grid 60ms apart.
   // Runs first so a later error can't leave content hidden; CSS hides only .r elements, only under html.js.
-  var heads='#roles .sec-head,.statement,#programs .sec-head,#how .sec-head,#certificate .cert-txt,#reviews .sec-head,#trust .sec-head,#faq .sec-head,.final h2';
+  var heads='#roles .sec-head,#programs .sec-head,#how .sec-head,#certificate .cert-txt,#reviews .sec-head,#trust .sec-head,#faq .sec-head,.final h2';
   var grids='#roles .mosaic,#progTrack,#how .steps,#certificate .cert,#reviews .rev-track,#trust .know,#faq .acc,.final .fi-copy';
   var watch=[];
   [].forEach.call(document.querySelectorAll(heads),function(el){el.classList.add('r');watch.push(el)});
