@@ -282,8 +282,6 @@ section[id]{scroll-margin-top:56px}
 .cert{display:flex;flex-direction:column;gap:32px}
 .cert-media{position:relative;border-radius:var(--r-m);background:var(--sunk);aspect-ratio:1/.84;display:flex;align-items:center;justify-content:center;overflow:hidden}
 .cert-media img{width:80%;height:auto;border-radius:var(--r-s);transform:rotate(-3deg);box-shadow:var(--sh-cert)}
-.li-chip{position:absolute;right:16px;bottom:16px;display:inline-flex;gap:8px;align-items:center;height:44px;padding:0 14px;border-radius:var(--r-s);background:var(--surface);border:1px solid var(--line);color:var(--fg);font-weight:600;font-size:15px}
-.li-chip .i{width:18px;height:18px}
 .cert-txt{text-align:center}
 .note{margin:14px 0 0;font-size:15px;line-height:1.5;color:var(--muted)}
 
@@ -390,7 +388,7 @@ section[id]{scroll-margin-top:56px}
 
   .cert{display:grid;grid-template-columns:1.1fr 1fr;gap:72px;align-items:center}
   .cert-txt{text-align:left}
-  /* certificate.jpg is 380px wide: stop it at ~1.5x so it stays sharp while the box grows */
+  /* keep the certificate from outgrowing its box on wide screens (certificate.jpg is 1200px, sharp at 2x) */
   .cert-media img{max-width:560px}
 
   .rev-track{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;max-width:none;margin:0 auto;padding:0 var(--gx);overflow:visible}
