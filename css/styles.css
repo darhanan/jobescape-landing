@@ -183,7 +183,6 @@ h1 em{font-style:normal;color:var(--accent)}
 html{scroll-behavior:smooth}
 section[id]{scroll-margin-top:56px}
 .sec{padding:72px 0}
-.sec.soft{background:var(--sunk)}
 .sec-head{text-align:center;margin:0 auto 32px;max-width:680px}
 .kicker{margin:0 0 12px;font-size:13px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
 .sec h2,.final h2{margin:0;font-size:30px;line-height:1.12;font-weight:700;letter-spacing:-.025em;text-wrap:balance}
@@ -334,7 +333,7 @@ section[id]{scroll-margin-top:56px}
 .final .btn{width:100%;max-width:420px;margin-top:10px}
 
 /* ---- footer ---- */
-.foot{background:var(--sunk);padding:48px 0 calc(32px + env(safe-area-inset-bottom,0px))}
+.foot{background:var(--page);border-top:1px solid var(--line);padding:48px 0 calc(32px + env(safe-area-inset-bottom,0px))}
 .f-top{display:flex;flex-direction:column;gap:32px}
 .foot .logo{margin:0}
 .f-brand p{margin:10px 0 0;font-size:15px;line-height:1.5;color:var(--fg-2);max-width:32ch}
@@ -444,7 +443,7 @@ section[id]{scroll-margin-top:56px}
    Off with reduced motion, and on screens too short to show the hero copy in one view. */
 @media (prefers-reduced-motion:no-preference) and (min-height:520px){
   .vc .hero{position:sticky;top:0;height:100vh;height:100svh;z-index:0}
-  /* everything after the hero covers it; :where() keeps the own backgrounds of .soft, .final and .foot */
+  /* everything after the hero covers it; :where() keeps the own backgrounds of .final and .foot */
   :where(.vc .hero~section,.vc .hero~footer){position:relative;z-index:1;background-color:var(--page)}
   #product{scroll-margin-top:0}
   .vc .hero.covered{visibility:hidden}

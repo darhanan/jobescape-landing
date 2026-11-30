@@ -172,11 +172,13 @@ document.documentElement.classList.add('js');
     // phone: the copy spans the width, so the clear zone is a flat band and the field shows above and below
     if(W<600){rx=W*.62;ry=r.height/2+26;fall=.7}else{rx=Math.min(r.width,560)/2+70;ry=r.height/2+56;fall=1.1}
     sprites()}
-  function draw(s){var T=s*.55,x,y,px,py,dx,dy,d,m,e,n,l,k=RAMP.length-1;
+  function draw(s){var T=s*.55,x,y,px,py,dx,dy,d,m,e,n,l,v,k=RAMP.length-1;
     ctx.clearRect(0,0,W,H);
     for(y=0;y<rows;y++){py=y*CH;dy=(py+CH/2-cy)/ry;
       for(x=0;x<cols;x++){px=x*CW;dx=(px+CW/2-cx)/rx;d=Math.sqrt(dx*dx+dy*dy);
         m=(d-1)/fall;if(m<=0)continue;if(m>1)m=1;
+        // fade out over the top and bottom 64px so the field never ends in a hard edge
+        v=Math.min(py+CH/2,H-py-CH/2)/64;if(v<1){if(v<=0)continue;m*=v}
         e=W<600?.6:Math.abs(px-W/2)/(W/2);
         n=vn(x*.045+T*.32,y*.13-T*.1)*.68+vn(x*.12-T*.45,y*.3+T*.16)*.32;
         l=(n*m*(.7+.5*e*e)-.2)/.62;if(l<=0)continue;
