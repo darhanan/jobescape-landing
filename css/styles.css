@@ -69,9 +69,9 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 h1{margin:0;font-size:clamp(30px,9.2vw,38px);line-height:1.08;font-weight:700;letter-spacing:-.03em}
 /* the changing word: every word sits in one grid cell, only .on shows */
 .rot{display:grid;color:var(--accent)}
-.rot b{grid-area:1/1;font-weight:inherit;white-space:nowrap;opacity:0;transform:translateY(.45em);filter:blur(6px);transition:opacity .5s var(--ease),transform .6s var(--ease),filter .5s var(--ease)}
+.rot b{grid-area:1/1;font-weight:inherit;white-space:nowrap;opacity:0;transform:translateY(.4em);filter:blur(4px);transition:opacity .7s cubic-bezier(.65,0,.35,1),transform .9s cubic-bezier(.65,0,.35,1),filter .7s cubic-bezier(.65,0,.35,1);will-change:transform,opacity}
 .rot b.on{opacity:1;transform:none;filter:none}
-.rot b.out{opacity:0;transform:translateY(-.45em);filter:blur(6px)}
+.rot b.out{opacity:0;transform:translateY(-.4em);filter:blur(4px)}
 .sub{margin:0;font-size:19px;line-height:1.45;color:var(--fg-2);max-width:30ch}
 .cta-block{display:flex;flex-direction:column;gap:10px;width:100%;margin-top:8px}
 .cta-block .btn{width:100%}
@@ -84,10 +84,12 @@ h1{margin:0;font-size:clamp(30px,9.2vw,38px);line-height:1.08;font-weight:700;le
 /* carousel: only the 3D logo tiles. All share one grid cell; main.js sets --x (offset in tile widths),
    --sc and --op from each tile's distance to the active one: the active tile is big, two on each side shrink and fade */
 .hc{position:relative;margin:0 calc(-1*var(--gx));order:-1;flex:1;display:flex;flex-direction:column;justify-content:center;min-height:260px}
-.hc-stage{display:grid;justify-items:center;align-items:center;padding:72px 0;margin:-44px 0 -36px;touch-action:pan-y;user-select:none;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 18%,#000 82%,transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 18%,#000 82%,transparent 100%)}
-.hc-card{grid-area:1/1;width:clamp(160px,48vw,210px);transform:translateX(calc(var(--x,0)*100%)) scale(var(--sc,1));opacity:var(--op,1);transition:transform .8s var(--ease),opacity .6s var(--ease);cursor:pointer}
-.hc-card.on{cursor:default;z-index:3}
-.hc-card.far{visibility:hidden}
+.hc-stage{display:grid;justify-items:center;align-items:center;padding:72px 0;margin:-44px 0 -36px;touch-action:pan-y;user-select:none}
+/* one even ease-in-out for the whole turn; transform and opacity only, on their own layer */
+.hc-card{--hc-ease:cubic-bezier(.65,0,.35,1);grid-area:1/1;width:clamp(160px,48vw,210px);transform:translateX(calc(var(--x,0)*100%)) scale(var(--sc,1));opacity:var(--op,1);transition:transform 1s var(--hc-ease),opacity 1s var(--hc-ease);will-change:transform,opacity;cursor:pointer}
+.hc-card.no-tr{transition:none}
+.hc-card.on{cursor:default}
+.hc-card.far{pointer-events:none}
 /* every logo has its own glow in its own color (--t), behind the tile; it moves, scales and fades with the logo */
 .hc-card{position:relative}
 .hc-card::before{content:"";position:absolute;inset:-34%;z-index:-1;border-radius:50%;pointer-events:none;
@@ -95,7 +97,12 @@ h1{margin:0;font-size:clamp(30px,9.2vw,38px);line-height:1.08;font-weight:700;le
 /* generated 3D logos (transparent WebP, 560px = 2x the largest size); a soft shadow in the logo's own color */
 .tile{display:block;width:100%;height:auto;-webkit-user-drag:none;filter:drop-shadow(0 22px 26px color-mix(in srgb,var(--t) 38%,transparent))}
 /* the active tile floats gently */
-@media (prefers-reduced-motion:no-preference){.hc-card.on .tile{animation:bob 4.5s ease-in-out .8s infinite}}
+/* every logo floats all the time, out of phase, so nothing snaps when the active one changes */
+@media (prefers-reduced-motion:no-preference){
+  .tile{animation:bob 5s ease-in-out infinite}
+  .hc-card:nth-child(2) .tile{animation-delay:-.8s}.hc-card:nth-child(3) .tile{animation-delay:-1.7s}
+  .hc-card:nth-child(4) .tile{animation-delay:-2.5s}.hc-card:nth-child(5) .tile{animation-delay:-3.4s}.hc-card:nth-child(6) .tile{animation-delay:-4.2s}
+}
 @keyframes bob{50%{transform:translateY(-8px)}}
 .t-claude{--t:#E5683A}
 .t-chatgpt{--t:#12A37D}
