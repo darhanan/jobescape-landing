@@ -1,24 +1,26 @@
 /* Jobescape landing · hero C (full-bleed photo) · mobile-first (390), breakpoint 768
-   Tokens: warm paper page, dark ink, blue only as an accent. Every color, radius and shadow lives here. */
+   Tokens follow the Jobescape kit (HeroUI): white surfaces, neutral zinc grays, blue #0485F7 as the only accent.
+   Every color, radius and shadow lives here. */
 :root{
   /* surfaces & ink */
-  --page:#FBF9F5; --surface:#FFFFFF; --sunk:#F3EFE8; --line:#E6E0D6;
-  --fg:#1B1A18; --fg-2:#3D3A36; --muted:#6B655C; --dark:#1B1A18;
+  --page:#FFFFFF; --surface:#FFFFFF; --sunk:#F5F5F5; --line:#E4E4E7;
+  --fg:#18181B; --fg-2:#3F3F46; --muted:#71717A; --dark:#18181B;
   /* brand */
-  --accent:#0371D4; --accent-h:#0466C8; --brand:#0485F7; --star:#F5A524;
+  --accent:#0485F7; --accent-h:#0374DA; --accent-ink:#0372D6; --accent-soft:#E6F1FE; --brand:#0485F7; --star:#F5A524;
   /* on dark / on photo */
   --on-dark:#FFFFFF; --on-dark-2:rgba(255,255,255,.86); --on-dark-line:rgba(255,255,255,.35); --on-dark-hover:rgba(255,255,255,.16);
-  --scrim:27,26,24;                 /* rgb of --dark, used only for darkening over photos */
-  --nav-bg:rgba(251,249,245,.9);    /* --page, translucent under the sticky nav */
-  --fill:rgba(27,26,24,.1);         /* neutral progress fill */
-  --ok:#0E9F4F;
+  --scrim:24,24,27;                 /* rgb of --dark, used only for darkening over photos */
+  --nav-bg:rgba(255,255,255,.88);   /* --page, translucent under the sticky nav */
+  --fill:rgba(24,24,27,.1);         /* neutral progress fill */
+  --ok:#17C964;
   /* device frame (keeps its own radii) */
   --device:#16181D;
   /* radii */
   --r-s:8px; --r-m:16px; --r-full:999px;
-  /* shadows: device frame, certificate, focus ring only */
-  --sh-device:0 2px 6px rgba(27,26,24,.06),0 24px 48px -16px rgba(27,26,24,.22);
-  --sh-cert:0 16px 40px -16px rgba(27,26,24,.28);
+  /* shadows: device frame, card (kit surface shadow), certificate, focus ring */
+  --sh-device:0 2px 6px rgba(24,24,27,.06),0 24px 48px -16px rgba(24,24,27,.22);
+  --sh-card:0 2px 4px rgba(0,0,0,.04),0 1px 2px rgba(0,0,0,.06),0 0 1px rgba(0,0,0,.06);
+  --sh-cert:0 16px 40px -16px rgba(24,24,27,.28);
   --ring:0 0 0 2px var(--surface),0 0 0 4px var(--brand);
   --f:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
   --ease:cubic-bezier(.2,.8,.2,1);
@@ -187,7 +189,7 @@ section[id]{scroll-margin-top:56px}
 .sec h2,.final h2{margin:0;font-size:30px;line-height:1.12;font-weight:700;letter-spacing:-.025em;text-wrap:balance}
 .lead{margin:12px 0 0;font-size:17px;line-height:1.5;color:var(--fg-2);text-wrap:pretty}
 .more{margin:28px 0 0;text-align:center}
-.more a{display:inline-flex;align-items:center;gap:8px;height:48px;padding:0 20px;border-radius:var(--r-s);font-weight:600;font-size:16px;color:var(--accent);transition:background .15s}
+.more a{display:inline-flex;align-items:center;gap:8px;height:48px;padding:0 20px;border-radius:var(--r-s);font-weight:600;font-size:16px;color:var(--accent-ink);transition:background .15s}
 .more a:hover{background:var(--sunk)}
 .more a .i{width:18px;height:18px}
 .ph-inline{display:inline-block;font-size:13px;font-weight:600;line-height:1.4;color:var(--fg-2);background:var(--sunk);border:1px solid var(--line);border-radius:var(--r-s);padding:2px 8px;vertical-align:middle}
@@ -270,21 +272,22 @@ section[id]{scroll-margin-top:56px}
 .btn-white:hover{background:var(--sunk)}
 
 /* ---- 6 · how it works ---- */
-.steps{list-style:none;display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 calc(-1*var(--gx));padding:0 var(--gx) 4px;scroll-padding:0 var(--gx)}
-.step{flex:0 0 78%;scroll-snap-align:start;background:var(--surface);border-radius:var(--r-m);padding:14px 14px 22px}
-.step-media{height:210px;border-radius:var(--r-m);background:var(--sunk);overflow:hidden;display:flex;justify-content:center;padding-top:20px;margin-bottom:18px}
-.step-media .phone{width:214px;zoom:.72;height:max-content;margin:0}
+/* phone: one card per row, top to bottom; 768+: 2 columns, 1100+: 4 columns */
+.steps{list-style:none;display:grid;grid-template-columns:1fr;gap:16px;margin:0;padding:0}
+.step{background:var(--surface);border-radius:24px;padding:12px 12px 24px;box-shadow:var(--sh-card)}
+.step-media{height:380px;border-radius:var(--r-m);background:var(--sunk);overflow:hidden;display:flex;justify-content:center;padding-top:28px;margin-bottom:20px}
+.step-media .phone{width:252px;height:max-content;margin:0}
 /* real app screens inside the step phones: a status bar, then the screenshot pinned to the top */
-.step-media .island{top:14px;width:62px;height:18px;border-radius:10px}
+.step-media .island{top:16px;width:74px;height:22px;border-radius:12px}
 .scr.shot{position:relative}
-.scr.shot .sbar{flex:none;height:30px;display:flex;align-items:center;justify-content:space-between;padding:0 17px 0 22px;color:#111;font-size:11px;line-height:1;letter-spacing:-.01em}
+.scr.shot .sbar{flex:none;height:36px;display:flex;align-items:center;justify-content:space-between;padding:2px 20px 0 26px;color:var(--fg);font-size:12px;line-height:1;letter-spacing:-.01em}
 .scr.shot .sbar b{font-weight:600}
 .scr.shot .sic{display:flex;align-items:center;gap:4px}
-.scr.shot .sic svg{display:block;height:8px;width:auto;fill:currentColor}
+.scr.shot .sic svg{display:block;height:9px;width:auto;fill:currentColor}
 .scr.shot img{display:block;width:100%;height:auto;flex:none}
-.num{display:inline-flex;width:32px;height:32px;border-radius:var(--r-full);background:var(--accent);color:var(--on-dark);font-weight:700;font-size:15px;align-items:center;justify-content:center;margin:0 4px 12px}
-.step h3{margin:0 4px;font-size:20px;line-height:1.3;font-weight:600;letter-spacing:-.01em}
-.step p{margin:6px 4px 0;font-size:16px;line-height:1.45;color:var(--fg-2)}
+.num{display:inline-flex;width:32px;height:32px;border-radius:var(--r-full);background:var(--accent-soft);color:var(--accent-ink);font-weight:700;font-size:15px;align-items:center;justify-content:center;margin:0 8px 12px}
+.step h3{margin:0 8px;font-size:20px;line-height:1.3;font-weight:600;letter-spacing:-.01em}
+.step p{margin:6px 8px 0;font-size:16px;line-height:1.45;color:var(--fg-2)}
 
 /* ---- 7 · certificate ---- */
 .cert{display:flex;flex-direction:column;gap:32px}
@@ -298,8 +301,8 @@ section[id]{scroll-margin-top:56px}
 .stars .i{width:18px;height:18px}
 .sec-head h2 .stars{justify-content:center;margin-bottom:12px}
 .sec-head h2 .stars .i{width:26px;height:26px}
-.rev-track{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:0 var(--gx) 4px;scroll-padding:0 var(--gx)}
-.rev{flex:0 0 82%;scroll-snap-align:start;margin:0;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-m);padding:20px;display:flex;flex-direction:column;gap:14px}
+.rev-track{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px var(--gx) 8px;scroll-padding:0 var(--gx)}
+.rev{flex:0 0 82%;scroll-snap-align:start;margin:0;background:var(--surface);border-radius:20px;box-shadow:var(--sh-card);padding:20px;display:flex;flex-direction:column;gap:14px}
 .rev blockquote{margin:0;flex:1;font-size:16px;line-height:1.5;color:var(--fg)}
 .rev figcaption{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--fg-2)}
 .rev figcaption .i{width:16px;height:16px;color:var(--ok)}
@@ -391,8 +394,7 @@ section[id]{scroll-margin-top:56px}
   .prog-txt{padding:24px}
   .prog .btn-white{display:inline-flex;height:44px;padding:0 20px;font-size:15px}
 
-  .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin:0;padding:0;overflow:visible}
-  .step-media{height:230px}
+  .steps{grid-template-columns:repeat(2,1fr);gap:20px}
 
   .cert{display:grid;grid-template-columns:1.1fr 1fr;gap:72px;align-items:center}
   .cert-txt{text-align:left}
@@ -411,6 +413,14 @@ section[id]{scroll-margin-top:56px}
   .f-top{flex-direction:row;justify-content:space-between}
   .f-cols{grid-template-columns:repeat(3,auto);gap:72px}
   .f-cols a{padding:6px 0}
+}
+
+/* ---------- 1100+: the four steps sit in one row ---------- */
+@media (min-width:1100px){
+  .steps{grid-template-columns:repeat(4,1fr);gap:16px}
+  .step-media{height:350px}
+  .step-media .phone{width:228px}
+  .step-media .island{top:15px;width:66px;height:20px}
 }
 
 /* ---------- very wide screens: cap the layout at 2400px and keep it centred ---------- */
