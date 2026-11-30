@@ -113,15 +113,13 @@ document.documentElement.classList.add('js');
   if(reduce)return;
 
   // 8 · reviews ticker: clone the cards once so the row loops; speed stays ~40px/s at any width
-  var mq=document.getElementById('revMq'),track=document.getElementById('revTrack'),pp=document.getElementById('revPP');
-  if(mq&&track&&pp){
+  var mq=document.getElementById('revMq'),track=document.getElementById('revTrack');
+  if(mq&&track){
     [].slice.call(track.children).forEach(function(c){var k=c.cloneNode(true);
       k.setAttribute('aria-hidden','true');k.setAttribute('inert','');track.appendChild(k)});
-    mq.classList.add('on');pp.hidden=false;
+    mq.classList.add('on');
     var setDur=function(){track.style.setProperty('--mq-dur',Math.max(30,Math.round(track.scrollWidth/2/40))+'s')};
     setDur();window.addEventListener('resize',setDur);
-    pp.addEventListener('click',function(){var s=mq.classList.toggle('stopped');
-      pp.setAttribute('aria-label',s?'Play reviews':'Pause reviews')});
     // off screen the animation has nothing to show: pause it. The track is now far wider than the screen,
     // so the reveal's 20% threshold would never hit; reveal the cards when the container shows instead.
     if('IntersectionObserver' in window)new IntersectionObserver(function(e){var v=e[0].isIntersecting;

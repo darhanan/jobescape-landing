@@ -188,10 +188,6 @@ section[id]{scroll-margin-top:56px}
 .kicker{margin:0 0 12px;font-size:13px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
 .sec h2,.final h2{margin:0;font-size:30px;line-height:1.12;font-weight:700;letter-spacing:-.025em;text-wrap:balance}
 .lead{margin:12px 0 0;font-size:17px;line-height:1.5;color:var(--fg-2);text-wrap:pretty}
-.more{margin:28px 0 0;text-align:center}
-.more a{display:inline-flex;align-items:center;gap:8px;height:48px;padding:0 20px;border-radius:var(--r-s);font-weight:600;font-size:16px;color:var(--accent-ink);transition:background .15s}
-.more a:hover{background:var(--sunk)}
-.more a .i{width:18px;height:18px}
 .ph-inline{display:inline-block;font-size:13px;font-weight:600;line-height:1.4;color:var(--fg-2);background:var(--sunk);border:1px solid var(--line);border-radius:var(--r-s);padding:2px 8px;vertical-align:middle}
 .hscroll{scrollbar-width:none}
 .hscroll::-webkit-scrollbar{display:none}
@@ -294,7 +290,6 @@ section[id]{scroll-margin-top:56px}
 .cert-media{position:relative;border-radius:var(--r-m);background:var(--sunk);aspect-ratio:1/.84;display:flex;align-items:center;justify-content:center;overflow:hidden}
 .cert-media img{width:80%;height:auto;border-radius:var(--r-s);transform:rotate(-3deg);box-shadow:var(--sh-cert)}
 .cert-txt{text-align:center}
-.note{margin:14px 0 0;font-size:15px;line-height:1.5;color:var(--muted)}
 
 /* ---- 8 · reviews ---- */
 .stars{display:flex;gap:2px;color:var(--star)}
@@ -323,9 +318,6 @@ section[id]{scroll-margin-top:56px}
 .final h2{color:var(--on-dark);max-width:13ch}
 .final p{margin:0;font-size:18px;line-height:1.5;color:var(--on-dark-2);max-width:30ch}
 .final .btn{width:100%;max-width:420px;margin-top:10px}
-.stores{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px;margin-top:8px}
-.store{height:44px;padding:0 16px;border-radius:var(--r-s);display:inline-flex;align-items:center;font-weight:600;font-size:14px;border:1px solid var(--on-dark-line);color:var(--on-dark)}
-.stores small{flex-basis:100%;font-size:12px;color:var(--on-dark-2)}
 
 /* ---- footer ---- */
 .foot{background:var(--sunk);padding:48px 0 calc(32px + env(safe-area-inset-bottom,0px))}
@@ -462,21 +454,14 @@ section[id]{scroll-margin-top:56px}
 
 /* ---------- reviews: an endless ticker ----------
    main.js clones the cards once (clones are aria-hidden + inert), adds .on and sets --mq-dur from the width.
-   The track has the gap as right padding, so -50% lands exactly on the first clone. Hover, focus or the
-   pause button stop it. Without JS or with reduced motion it stays the plain scroll row / grid. */
-.rev-more{display:flex;justify-content:center;align-items:center;gap:8px}
-.mq-pp{width:44px;height:44px;flex:none;border-radius:var(--r-full);display:flex;align-items:center;justify-content:center;background:var(--surface);color:var(--fg);box-shadow:var(--sh-card);transition:background .15s,transform .15s var(--ease)}
-.mq-pp:hover{background:var(--sunk)}.mq-pp:active{transform:scale(.94)}
-.mq-pp .i{width:16px;height:16px}
-.mq-pp .i+.i,.rev-marquee.stopped~.wrap .mq-pp .i:first-child{display:none}
-.rev-marquee.stopped~.wrap .mq-pp .i+.i{display:block}
-.mq-pp[hidden]{display:none}
+   The track has the gap as right padding, so -50% lands exactly on the first clone. Hover or focus
+   stop it. Without JS or with reduced motion it stays the plain scroll row / grid. */
 @keyframes marquee{to{transform:translateX(-50%)}}
 @media (prefers-reduced-motion:no-preference){
   .rev-marquee.on{overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 7%,#000 93%,transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 7%,#000 93%,transparent 100%)}
   .rev-marquee.on .rev-track{display:flex;width:max-content;max-width:none;margin:0;gap:16px;padding:6px 16px 12px 0;overflow:visible;scroll-snap-type:none;animation:marquee var(--mq-dur,60s) linear infinite}
   .rev-marquee.on .rev{flex:0 0 300px;scroll-snap-align:none}
-  .rev-marquee.on:hover .rev-track,.rev-marquee.on:focus-within .rev-track,.rev-marquee.stopped .rev-track{animation-play-state:paused}
+  .rev-marquee.on:hover .rev-track,.rev-marquee.on:focus-within .rev-track{animation-play-state:paused}
 }
 @media (prefers-reduced-motion:no-preference) and (min-width:768px){
   .rev-marquee.on .rev{flex-basis:380px}
