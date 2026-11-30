@@ -459,3 +459,59 @@ section[id]{scroll-margin-top:56px}
   /* the final CTA keeps its hover and press transitions */
   .js .in>.btn.r{transition:background .15s,transform .15s var(--ease),opacity .7s var(--ease) var(--d,0ms),translate .7s var(--ease) var(--d,0ms),filter .7s var(--ease) var(--d,0ms)}
 }
+
+/* ---------- reviews: an endless ticker ----------
+   main.js clones the cards once (clones are aria-hidden + inert), adds .on and sets --mq-dur from the width.
+   The track has the gap as right padding, so -50% lands exactly on the first clone. Hover, focus or the
+   pause button stop it. Without JS or with reduced motion it stays the plain scroll row / grid. */
+.rev-more{display:flex;justify-content:center;align-items:center;gap:8px}
+.mq-pp{width:44px;height:44px;flex:none;border-radius:var(--r-full);display:flex;align-items:center;justify-content:center;background:var(--surface);color:var(--fg);box-shadow:var(--sh-card);transition:background .15s,transform .15s var(--ease)}
+.mq-pp:hover{background:var(--sunk)}.mq-pp:active{transform:scale(.94)}
+.mq-pp .i{width:16px;height:16px}
+.mq-pp .i+.i,.rev-marquee.stopped~.wrap .mq-pp .i:first-child{display:none}
+.rev-marquee.stopped~.wrap .mq-pp .i+.i{display:block}
+.mq-pp[hidden]{display:none}
+@keyframes marquee{to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion:no-preference){
+  .rev-marquee.on{overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 7%,#000 93%,transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 7%,#000 93%,transparent 100%)}
+  .rev-marquee.on .rev-track{display:flex;width:max-content;max-width:none;margin:0;gap:16px;padding:6px 16px 12px 0;overflow:visible;scroll-snap-type:none;animation:marquee var(--mq-dur,60s) linear infinite}
+  .rev-marquee.on .rev{flex:0 0 300px;scroll-snap-align:none}
+  .rev-marquee.on:hover .rev-track,.rev-marquee.on:focus-within .rev-track,.rev-marquee.stopped .rev-track{animation-play-state:paused}
+}
+@media (prefers-reduced-motion:no-preference) and (min-width:768px){
+  .rev-marquee.on .rev{flex-basis:380px}
+}
+
+/* ---------- small motion across the page (all off with reduced motion) ---------- */
+@media (prefers-reduced-motion:no-preference){
+  /* how it works: each phone slides up into its card a beat after the card appears */
+  .js #how .step.r .phone{translate:0 56px;transition:translate 1s var(--ease) calc(var(--d,0ms) + 180ms)}
+  .js #how .in>.step .phone{translate:none}
+  .js #how .step.r .num{scale:.4;opacity:0;transition:scale .5s cubic-bezier(.34,1.56,.64,1) calc(var(--d,0ms) + 380ms),opacity .3s ease calc(var(--d,0ms) + 380ms)}
+  .js #how .in>.step .num{scale:1;opacity:1}
+  /* certificate: fans in from a steeper angle */
+  .js #certificate .cert:not(.in) .cert-media img{transform:rotate(-11deg) scale(.9) translateY(24px)}
+  .js #certificate .cert.in .cert-media img{transition:transform 1.1s var(--ease) .25s}
+  /* reviews heading: the five stars pop in one by one */
+  .js #reviews .sec-head.r .stars .i{scale:0;transition:scale .45s cubic-bezier(.34,1.56,.64,1)}
+  .js #reviews .sec-head.in .stars .i{scale:1}
+  .js #reviews .sec-head.in .stars .i:nth-child(2){transition-delay:.08s}
+  .js #reviews .sec-head.in .stars .i:nth-child(3){transition-delay:.16s}
+  .js #reviews .sec-head.in .stars .i:nth-child(4){transition-delay:.24s}
+  .js #reviews .sec-head.in .stars .i:nth-child(5){transition-delay:.32s}
+  /* faq: the answer eases in when a question opens */
+  .acc details[open] p{animation:rise .4s var(--ease)}
+  /* primary buttons: a slow light sweep every few seconds */
+  .btn::after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:40%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.28),transparent);transform:skewX(-18deg);animation:shine 5.5s ease-in-out 2s infinite;pointer-events:none}
+}
+@keyframes shine{0%{left:-60%}22%,100%{left:130%}}
+/* cards lift a little under the pointer */
+@media (prefers-reduced-motion:no-preference) and (hover:hover){
+  .step,.rev,.prog,.cert-media{transition:transform .35s var(--ease),box-shadow .35s var(--ease)}
+  .step:hover,.rev:hover{transform:translateY(-4px);box-shadow:0 2px 8px rgba(0,0,0,.05),0 18px 36px -12px rgba(24,24,27,.18)}
+  .prog:hover{transform:translateY(-4px)}
+  .cert-media:hover img{transform:rotate(0) scale(1.03)}
+  .js #certificate .cert.in .cert-media:hover img{transition:transform .5s var(--ease)}
+  /* revealed cards keep the reveal timing for opacity/translate/blur and add their own hover timing */
+  .js .in>.step.r,.js .in>.rev.r,.js .in>.prog.r{transition:opacity .7s var(--ease) var(--d,0ms),translate .7s var(--ease) var(--d,0ms),filter .7s var(--ease) var(--d,0ms),transform .35s var(--ease),box-shadow .35s var(--ease)}
+}

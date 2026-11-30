@@ -107,3 +107,36 @@ document.documentElement.classList.add('js');
   document.querySelectorAll('[data-scroll]').forEach(function(b){b.addEventListener('click',function(){
     pt.scrollBy({left:(+b.dataset.scroll)*(pt.firstElementChild.offsetWidth+16),behavior:'smooth'})})});
 })();
+
+(function(){
+  var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(reduce)return;
+
+  // 8 · reviews ticker: clone the cards once so the row loops; speed stays ~40px/s at any width
+  var mq=document.getElementById('revMq'),track=document.getElementById('revTrack'),pp=document.getElementById('revPP');
+  if(mq&&track&&pp){
+    [].slice.call(track.children).forEach(function(c){var k=c.cloneNode(true);
+      k.setAttribute('aria-hidden','true');k.setAttribute('inert','');track.appendChild(k)});
+    mq.classList.add('on');pp.hidden=false;
+    var setDur=function(){track.style.setProperty('--mq-dur',Math.max(30,Math.round(track.scrollWidth/2/40))+'s')};
+    setDur();window.addEventListener('resize',setDur);
+    pp.addEventListener('click',function(){var s=mq.classList.toggle('stopped');
+      pp.setAttribute('aria-label',s?'Play reviews':'Pause reviews')});
+    // off screen the animation has nothing to show: pause it. The track is now far wider than the screen,
+    // so the reveal's 20% threshold would never hit; reveal the cards when the container shows instead.
+    if('IntersectionObserver' in window)new IntersectionObserver(function(e){var v=e[0].isIntersecting;
+      track.style.animationPlayState=v?'':'paused';if(v)track.classList.add('in')},{threshold:.2}).observe(mq);
+    else track.classList.add('in');
+  }
+
+  // hero ratings: count up from zero once, keeping the exact final text
+  [].forEach.call(document.querySelectorAll('.hero .trust b'),function(b){
+    var n=b.lastChild;if(!n||n.nodeType!==3)return;
+    var m=n.nodeValue.match(/^([\d.]+)(.*)$/);if(!m)return;
+    var to=parseFloat(m[1]),dec=(m[1].split('.')[1]||'').length,rest=m[2],t0=0,dur=1400,delay=450;
+    n.nodeValue=(0).toFixed(dec)+rest;
+    function step(t){if(!t0)t0=t;var p=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-p,3);
+      n.nodeValue=(to*e).toFixed(dec)+rest;if(p<1)requestAnimationFrame(step);else n.nodeValue=m[1]+rest}
+    setTimeout(function(){requestAnimationFrame(step)},delay);
+  });
+})();
