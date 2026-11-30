@@ -111,7 +111,7 @@ h1{margin:0;font-size:clamp(30px,9.2vw,38px);line-height:1.08;font-weight:700;le
 .t-gemini{--t:#5D6BF5}
 .t-perplexity{--t:#149AA8}
 .t-midjourney{--t:#6B55E6}
-.t-seedance{--t:#1AA0E6}
+.t-seedance{--t:#3F82F2}
 .t-auto{--t:#F2862E}
 .phone{position:relative;width:268px;margin:0 auto;border-radius:44px;padding:9px;background:var(--device);box-shadow:var(--sh-device);z-index:1}
 .phone .scr{border-radius:36px;overflow:hidden;aspect-ratio:390/844;background:var(--surface);display:flex;flex-direction:column}
