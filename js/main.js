@@ -212,13 +212,14 @@ document.documentElement.classList.add('js');
 
 (function(){
   // hero: one tool logo in focus at a time; the blue word in the headline follows it. The carousel is decoration
-  // (aria-hidden; the h1 reads the tool list). Turns every 3.2s; waits while hovered, off screen or the tab is hidden.
+  // (aria-hidden; the h1 reads the tool list). Turns every 2.4s; waits while hovered, off screen or the tab is hidden.
   // Swipe or a side tile moves it by hand. With reduced motion it never turns on its own.
   var car=document.getElementById('heroCar');if(!car)return;
   var cards=[].slice.call(car.querySelectorAll('.hc-card'));
   var words=[].slice.call(document.querySelectorAll('#heroRot b'));
-  var n=cards.length,cur=0,timer=0,INT=3200,hover=false,seen=true;
+  var n=cards.length,cur=0,timer=0,INT=2400,hover=false,seen=true;
   var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var MOVE=800; // ms, same as the .hc-card transition in styles.css
   function off(k){var o=k-cur;if(o>n/2)o-=n;if(o<-n/2)o+=n;return o}
   // place by distance from the active logo: [offset in tile widths, scale, opacity]. On desktop the two outer
   // logos would sit under the copy, so they stay invisible there.
@@ -235,7 +236,7 @@ document.documentElement.classList.add('js');
         // wrapped round: fade out further the way it was going, then move to the other side while invisible
         var ps=p<0?-1:1;place(c,ps*2.3,.3,0);
         // …then fade in at the new spot
-        c._t=setTimeout(function(){c._t=0;snap(c,function(){place(c,side*L[0],L[1],0)});requestAnimationFrame(function(){c.style.setProperty('--op',L[2])})},1000);
+        c._t=setTimeout(function(){c._t=0;snap(c,function(){place(c,side*L[0],L[1],0)});requestAnimationFrame(function(){c.style.setProperty('--op',L[2])})},MOVE);
       }else place(c,side*L[0],L[1],L[2]);
       prev[k]=o});
     words.forEach(function(w,k){var was=w.classList.contains('on');w.classList.toggle('on',k===cur);w.classList.toggle('out',was&&k!==cur)})}
