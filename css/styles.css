@@ -83,15 +83,15 @@ h1{margin:0;font-size:clamp(30px,9.2vw,38px);line-height:1.08;font-weight:700;le
 
 /* carousel: only the 3D logo tiles. All share one grid cell; main.js sets --x (offset in tile widths),
    --sc and --op from each tile's distance to the active one: the active tile is big, two on each side shrink and fade */
-/* --glow is the active logo's color (set by main.js); registered so the gradient fades from one color to the next */
-@property --glow{syntax:"<color>";inherits:true;initial-value:#E5683A}
-.hc{--glow:#E5683A;position:relative;isolation:isolate;margin:0 calc(-1*var(--gx));order:-1;flex:1;display:flex;flex-direction:column;justify-content:center;min-height:260px;transition:--glow 1s var(--ease)}
-.hc::before{content:"";position:absolute;left:50%;top:50%;width:min(620px,150vw);aspect-ratio:1.25;transform:translate(-50%,-46%);z-index:-1;pointer-events:none;
-  background:radial-gradient(closest-side,color-mix(in srgb,var(--glow) 34%,transparent),color-mix(in srgb,var(--glow) 14%,transparent) 55%,transparent)}
-.hc-stage{display:grid;justify-items:center;align-items:center;padding:28px 0 72px;margin-bottom:-36px;touch-action:pan-y;user-select:none;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 18%,#000 82%,transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 18%,#000 82%,transparent 100%)}
+.hc{position:relative;margin:0 calc(-1*var(--gx));order:-1;flex:1;display:flex;flex-direction:column;justify-content:center;min-height:260px}
+.hc-stage{display:grid;justify-items:center;align-items:center;padding:72px 0;margin:-44px 0 -36px;touch-action:pan-y;user-select:none;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 18%,#000 82%,transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 18%,#000 82%,transparent 100%)}
 .hc-card{grid-area:1/1;width:clamp(160px,48vw,210px);transform:translateX(calc(var(--x,0)*100%)) scale(var(--sc,1));opacity:var(--op,1);transition:transform .8s var(--ease),opacity .6s var(--ease);cursor:pointer}
 .hc-card.on{cursor:default;z-index:3}
 .hc-card.far{visibility:hidden}
+/* every logo has its own glow in its own color (--t), behind the tile; it moves, scales and fades with the logo */
+.hc-card{position:relative}
+.hc-card::before{content:"";position:absolute;inset:-34%;z-index:-1;border-radius:50%;pointer-events:none;
+  background:radial-gradient(closest-side,color-mix(in srgb,var(--t) 46%,transparent),color-mix(in srgb,var(--t) 16%,transparent) 55%,transparent)}
 /* generated 3D logos (transparent WebP, 560px = 2x the largest size); a soft shadow in the logo's own color */
 .tile{display:block;width:100%;height:auto;-webkit-user-drag:none;filter:drop-shadow(0 22px 26px color-mix(in srgb,var(--t) 38%,transparent))}
 /* the active tile floats gently */
@@ -180,8 +180,7 @@ h1{margin:0;font-size:clamp(30px,9.2vw,38px);line-height:1.08;font-weight:700;le
   .cta-block .btn{width:auto;min-width:240px}
   .hc{margin:0 calc(-1*var(--gx)) 0 0;order:0;flex:none;min-height:0}
   .hc-card{width:clamp(200px,min(17vw,30vh),280px)}
-  .hc::before{width:min(900px,58vw);aspect-ratio:1.3}
-  .hc-stage{padding:40px 0 80px;margin-bottom:-40px}
+  .hc-stage{padding:96px 0;margin:-56px 0 -40px}
 
 }
 
