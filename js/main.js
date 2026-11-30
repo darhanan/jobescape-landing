@@ -211,46 +211,33 @@ document.documentElement.classList.add('js');
 })();
 
 (function(){
-  // hero: one tool logo in focus at a time; the blue word in the headline follows it.
-  // Turns every 3.2s; waits while hovered, focused, off screen or the tab is hidden. Swipe, a side card
-  // or a dot moves it by hand. With reduced motion it never turns on its own and moves without animation.
+  // hero: one tool logo in focus at a time; the blue word in the headline follows it. The carousel is decoration
+  // (aria-hidden; the h1 reads the tool list). Turns every 3.2s; waits while hovered, off screen or the tab is hidden.
+  // Swipe or a side tile moves it by hand. With reduced motion it never turns on its own.
   var car=document.getElementById('heroCar');if(!car)return;
-  var cards=[].slice.call(car.querySelectorAll('.hc-card')),dots=[].slice.call(car.querySelectorAll('.hc-dot'));
+  var cards=[].slice.call(car.querySelectorAll('.hc-card'));
   var words=[].slice.call(document.querySelectorAll('#heroRot b'));
-  var n=cards.length,cur=0,timer=0,INT=3200,hover=false,focus=false,seen=true;
+  var n=cards.length,cur=0,timer=0,INT=3200,hover=false,seen=true;
   var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  car.style.setProperty('--hc-int',INT+'ms');
   function off(k){var o=k-cur;if(o>n/2)o-=n;if(o<-n/2)o+=n;return o}
   function render(){cards.forEach(function(c,k){var o=off(k),a=Math.abs(o);
       // position in tile widths, size and fade by distance: 0 → big, 1 and 2 → smaller and fainter, 3+ → hidden
       var L=[[0,1,1],[.98,.66,.6],[1.68,.45,.28],[2.2,.3,0]][Math.min(a,3)];
       c.style.setProperty('--x',(o<0?-1:1)*L[0]);c.style.setProperty('--sc',L[1]);c.style.setProperty('--op',L[2]);
-      c.classList.toggle('on',o===0);c.classList.toggle('far',a>1);
-      if(o===0)c.removeAttribute('aria-hidden');else c.setAttribute('aria-hidden','true')});
-    dots.forEach(function(d,k){if(k===cur)d.setAttribute('aria-current','true');else d.removeAttribute('aria-current')});
+      c.classList.toggle('on',o===0);c.classList.toggle('far',a>2)});
     words.forEach(function(w,k){var was=w.classList.contains('on');w.classList.toggle('on',k===cur);w.classList.toggle('out',was&&k!==cur)})}
-  function go(k){cur=(k+n)%n;render();
-    // restart the dot's fill animation
-    car.classList.remove('playing');void car.offsetWidth;schedule()}
-  function schedule(){clearTimeout(timer);if(reduce)return;
-    var hold=hover||focus||!seen||document.hidden;car.classList.toggle('held',hold);
-    car.classList.add('playing');if(!hold)timer=setTimeout(function(){go(cur+1)},INT)}
+  function go(k){cur=(k+n)%n;render();schedule()}
+  function schedule(){clearTimeout(timer);if(reduce||hover||!seen||document.hidden)return;timer=setTimeout(function(){go(cur+1)},INT)}
   var swiped=false;
   cards.forEach(function(c,k){c.addEventListener('click',function(){if(swiped){swiped=false;return}if(k!==cur)go(k)})});
-  dots.forEach(function(d,k){d.addEventListener('click',function(){go(k)})});
   // hover pause only for a real mouse: touch fires an enter on tap but no leave
-  car.addEventListener('pointerenter',function(e){if(e.pointerType!=='mouse')return;hover=true;clearTimeout(timer);car.classList.add('held')});
-  car.addEventListener('pointerleave',function(e){if(e.pointerType!=='mouse')return;hover=false;go(cur)});
-  car.addEventListener('focusin',function(){focus=true;clearTimeout(timer);car.classList.add('held')});
-  car.addEventListener('focusout',function(){focus=false;go(cur)});
-  document.addEventListener('visibilitychange',function(){document.hidden?clearTimeout(timer):go(cur)});
-  // swipe
+  car.addEventListener('pointerenter',function(e){if(e.pointerType!=='mouse')return;hover=true;clearTimeout(timer)});
+  car.addEventListener('pointerleave',function(e){if(e.pointerType!=='mouse')return;hover=false;schedule()});
+  document.addEventListener('visibilitychange',schedule);
   var x0=null;
   car.addEventListener('pointerdown',function(e){x0=e.clientX;swiped=false},{passive:true});
   car.addEventListener('pointerup',function(e){if(x0===null)return;var dx=e.clientX-x0;x0=null;if(Math.abs(dx)>40){swiped=true;go(cur+(dx<0?1:-1))}},{passive:true});
   car.addEventListener('pointercancel',function(){x0=null});
-  // arrow keys on the dots
-  car.addEventListener('keydown',function(e){if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();go(cur+(e.key==='ArrowRight'?1:-1));dots[cur].focus()}});
-  if('IntersectionObserver' in window)new IntersectionObserver(function(e){seen=e[0].isIntersecting;go(cur)},{threshold:.3}).observe(car);
+  if('IntersectionObserver' in window)new IntersectionObserver(function(e){seen=e[0].isIntersecting;schedule()},{threshold:.3}).observe(car);
   render();schedule();
 })();
