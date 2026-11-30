@@ -324,10 +324,13 @@ section[id]{scroll-margin-top:56px}
 .acc p{margin:-4px 0 20px;padding-right:36px;font-size:16px;line-height:1.6;color:var(--fg-3);max-width:62ch}
 
 /* ---- 11 · final ---- */
-.final{position:relative;overflow:hidden;background:var(--dark);color:var(--on-dark);padding:88px 0 96px;text-align:center;isolation:isolate}
-.fi-copy{display:flex;flex-direction:column;align-items:center;gap:14px}
-.final h2{color:var(--on-dark);max-width:13ch}
-.final p{margin:0;font-size:18px;line-height:1.5;color:var(--on-dark-2);max-width:30ch}
+.final{position:relative;overflow:hidden;background:var(--surface);color:var(--fg);padding:136px 0 144px;text-align:center;isolation:isolate}
+/* the ASCII field (main.js) fills the block behind the copy and stays clear around the text */
+.fi-field{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+.nw{white-space:nowrap}
+.fi-copy{position:relative;display:flex;flex-direction:column;align-items:center;gap:14px}
+.final h2{color:var(--fg);max-width:14ch}
+.final p{margin:0;font-size:18px;line-height:1.5;color:var(--fg-2);max-width:30ch}
 .final .btn{width:100%;max-width:420px;margin-top:10px}
 
 /* ---- footer ---- */
@@ -412,7 +415,7 @@ section[id]{scroll-margin-top:56px}
   .acc summary{font-size:18px;min-height:72px}
   .acc p{font-size:17px}
 
-  .final{padding:128px 0 136px}
+  .final{padding:152px 0 160px}
   .final .btn{width:auto;min-width:260px}
 
   .foot{padding:64px 0 40px}

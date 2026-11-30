@@ -138,3 +138,56 @@ document.documentElement.classList.add('js');
     setTimeout(function(){requestAnimationFrame(step)},delay);
   });
 })();
+
+(function(){
+  // 11 · final: a drifting blue ASCII field behind the copy. Two octaves of value noise pick one of
+  // . : - = + * # per cell; an ellipse around the copy stays clear and the field thickens toward the sides.
+  // Draws only while on screen at ~24fps; with reduced motion it draws one still frame.
+  var cv=document.getElementById('fiField');if(!cv||!cv.getContext)return;
+  var box=cv.parentNode,copy=box.querySelector('.fi-copy'),ctx=cv.getContext('2d');
+  var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var RAMP=' .:-=+*#',CW=8,CH=13,BLUE='4,133,247';
+  var dpr=1,W=0,H=0,cols=0,rows=0,spr=[],cx=0,cy=0,rx=1,ry=1,fall=1.1,raf=0,last=0,visible=false;
+
+  var P=new Uint8Array(512);
+  (function(){var p=[],i,j,k,s=7;for(i=0;i<256;i++)p[i]=i;
+    for(i=255;i>0;i--){s=(s*16807)%2147483647;j=s%(i+1);k=p[i];p[i]=p[j];p[j]=k}
+    for(i=0;i<512;i++)P[i]=p[i&255]})();
+  function vn(x,y){var xi=Math.floor(x),yi=Math.floor(y),u=x-xi,v=y-yi;xi&=255;yi&=255;
+    u=u*u*(3-2*u);v=v*v*(3-2*v);
+    var a=P[P[xi]+yi],b=P[P[xi+1]+yi],c=P[P[xi]+yi+1],d=P[P[xi+1]+yi+1];
+    return (a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v)/255}
+
+  function sprites(){spr=[null];
+    for(var k=1;k<RAMP.length;k++){var c=document.createElement('canvas'),g=c.getContext('2d');
+      c.width=Math.ceil(CW*dpr);c.height=Math.ceil(CH*dpr);g.scale(dpr,dpr);
+      g.font='500 12px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace';g.textAlign='center';g.textBaseline='middle';
+      g.fillStyle='rgba('+BLUE+','+(0.22+0.62*k/(RAMP.length-1)).toFixed(3)+')';
+      g.fillText(RAMP[k],CW/2,CH/2+.5);spr.push(c)}}
+  function setup(){dpr=Math.min(2,window.devicePixelRatio||1);W=box.clientWidth;H=box.clientHeight;
+    cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);
+    cols=Math.ceil(W/CW);rows=Math.ceil(H/CH);
+    var b=box.getBoundingClientRect(),r=copy.getBoundingClientRect();
+    cx=r.left-b.left+r.width/2;cy=r.top-b.top+r.height/2;
+    // phone: the copy spans the width, so the clear zone is a flat band and the field shows above and below
+    if(W<600){rx=W*.62;ry=r.height/2+26;fall=.7}else{rx=Math.min(r.width,560)/2+70;ry=r.height/2+56;fall=1.1}
+    sprites()}
+  function draw(s){var T=s*.55,x,y,px,py,dx,dy,d,m,e,n,l,k=RAMP.length-1;
+    ctx.clearRect(0,0,W,H);
+    for(y=0;y<rows;y++){py=y*CH;dy=(py+CH/2-cy)/ry;
+      for(x=0;x<cols;x++){px=x*CW;dx=(px+CW/2-cx)/rx;d=Math.sqrt(dx*dx+dy*dy);
+        m=(d-1)/fall;if(m<=0)continue;if(m>1)m=1;
+        e=W<600?.6:Math.abs(px-W/2)/(W/2);
+        n=vn(x*.045+T*.32,y*.13-T*.1)*.68+vn(x*.12-T*.45,y*.3+T*.16)*.32;
+        l=(n*m*(.7+.5*e*e)-.2)/.62;if(l<=0)continue;
+        l=Math.min(k,1+Math.floor(l*k));ctx.drawImage(spr[l],px,py,CW,CH)}}}
+  function loop(now){raf=requestAnimationFrame(loop);if(now-last<42)return;last=now;draw(now/1000)}
+  function start(){if(!raf&&!reduce)raf=requestAnimationFrame(loop)}
+  function stop(){if(raf){cancelAnimationFrame(raf);raf=0}}
+
+  setup();draw(3);
+  var rt=0;window.addEventListener('resize',function(){clearTimeout(rt);rt=setTimeout(function(){setup();draw(performance.now()/1000)},120)});
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){setup();draw(performance.now()/1000)});
+  if('IntersectionObserver' in window)new IntersectionObserver(function(e){visible=e[0].isIntersecting;visible?start():stop()}).observe(box);
+  else start();
+})();
