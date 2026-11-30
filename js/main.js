@@ -211,7 +211,7 @@ document.documentElement.classList.add('js');
 })();
 
 (function(){
-  // hero: one tool card in focus at a time; the blue word in the headline follows it.
+  // hero: one tool logo in focus at a time; the blue word in the headline follows it.
   // Turns every 3.2s; waits while hovered, focused, off screen or the tab is hidden. Swipe, a side card
   // or a dot moves it by hand. With reduced motion it never turns on its own and moves without animation.
   var car=document.getElementById('heroCar');if(!car)return;
@@ -222,7 +222,9 @@ document.documentElement.classList.add('js');
   car.style.setProperty('--hc-int',INT+'ms');
   function off(k){var o=k-cur;if(o>n/2)o-=n;if(o<-n/2)o+=n;return o}
   function render(){cards.forEach(function(c,k){var o=off(k),a=Math.abs(o);
-      c.style.setProperty('--o',o);c.style.setProperty('--sc',a?.88:1);c.style.setProperty('--op',a===0?1:a===1?.5:0);
+      // position in tile widths, size and fade by distance: 0 → big, 1 and 2 → smaller and fainter, 3+ → hidden
+      var L=[[0,1,1],[.98,.66,.6],[1.68,.45,.28],[2.2,.3,0]][Math.min(a,3)];
+      c.style.setProperty('--x',(o<0?-1:1)*L[0]);c.style.setProperty('--sc',L[1]);c.style.setProperty('--op',L[2]);
       c.classList.toggle('on',o===0);c.classList.toggle('far',a>1);
       if(o===0)c.removeAttribute('aria-hidden');else c.setAttribute('aria-hidden','true')});
     dots.forEach(function(d,k){if(k===cur)d.setAttribute('aria-current','true');else d.removeAttribute('aria-current')});
