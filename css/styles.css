@@ -64,8 +64,6 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 /* phone: exactly one screen tall; the logo carousel fills the free space on top, the copy sits at the bottom */
 .hero{position:relative;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;padding:56px 0 calc(28px + env(safe-area-inset-bottom,0px));overflow:hidden;background:var(--page)}
 .hero>.wrap{flex:1;display:flex;flex-direction:column;width:100%}
-/* a faint blue glow behind the carousel (top on phones, right column on desktop) */
-.hero::before{content:"";position:absolute;left:50%;top:0;width:680px;height:480px;transform:translateX(-50%);background:radial-gradient(closest-side,rgba(4,133,247,.12),rgba(4,133,247,0));pointer-events:none;z-index:0}
 .hero-grid{position:relative;z-index:1;flex:1;display:flex;flex-direction:column;gap:16px}
 .copy{display:flex;flex-direction:column;align-items:flex-start;gap:16px}
 h1{margin:0;font-size:clamp(30px,9.2vw,38px);line-height:1.08;font-weight:700;letter-spacing:-.03em}
@@ -85,9 +83,13 @@ h1{margin:0;font-size:clamp(30px,9.2vw,38px);line-height:1.08;font-weight:700;le
 
 /* carousel: only the 3D logo tiles. All share one grid cell; main.js sets --x (offset in tile widths),
    --sc and --op from each tile's distance to the active one: the active tile is big, two on each side shrink and fade */
-.hc{position:relative;margin:0 calc(-1*var(--gx));order:-1;flex:1;display:flex;flex-direction:column;justify-content:center;min-height:220px}
+/* --glow is the active logo's color (set by main.js); registered so the gradient fades from one color to the next */
+@property --glow{syntax:"<color>";inherits:true;initial-value:#D97757}
+.hc{--glow:#D97757;position:relative;isolation:isolate;margin:0 calc(-1*var(--gx));order:-1;flex:1;display:flex;flex-direction:column;justify-content:center;min-height:260px;transition:--glow 1s var(--ease)}
+.hc::before{content:"";position:absolute;left:50%;top:50%;width:min(620px,150vw);aspect-ratio:1.25;transform:translate(-50%,-46%);z-index:-1;pointer-events:none;
+  background:radial-gradient(closest-side,color-mix(in srgb,var(--glow) 34%,transparent),color-mix(in srgb,var(--glow) 14%,transparent) 55%,transparent)}
 .hc-stage{display:grid;justify-items:center;align-items:center;padding:28px 0 72px;margin-bottom:-36px;touch-action:pan-y;user-select:none;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 18%,#000 82%,transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 18%,#000 82%,transparent 100%)}
-.hc-card{grid-area:1/1;width:150px;transform:translateX(calc(var(--x,0)*100%)) scale(var(--sc,1));opacity:var(--op,1);transition:transform .8s var(--ease),opacity .6s var(--ease);cursor:pointer}
+.hc-card{grid-area:1/1;width:clamp(160px,48vw,210px);transform:translateX(calc(var(--x,0)*100%)) scale(var(--sc,1));opacity:var(--op,1);transition:transform .8s var(--ease),opacity .6s var(--ease);cursor:pointer}
 .hc-card.on{cursor:default;z-index:3}
 .hc-card.far{visibility:hidden}
 /* the 3D tile: lit top edge, shaded bottom, a glow in its own color underneath */
@@ -170,16 +172,18 @@ h1{margin:0;font-size:clamp(30px,9.2vw,38px);line-height:1.08;font-weight:700;le
   .trust b{font-size:22px}
   .trust span{font-size:15px}
   .trust{gap:48px}
-  .hero{justify-content:center;padding:calc(72px + 40px) 0 56px}
+  /* desktop: one screen; the copy block is centred (text stays left-aligned so the changing word doesn't
+     shift the line), the logo carousel runs under it across the full width */
+  .hero{justify-content:center;padding:calc(72px + 32px) 0 32px}
   .hero>.wrap{flex:0 1 auto}
-  .hero::before{left:72%;top:50%;width:900px;height:620px;transform:translate(-50%,-50%)}
-  .hero-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);align-items:center;gap:32px}
-  .copy{gap:20px}
+  .hero>.hero-grid{align-items:center;gap:8px}
+  .copy{gap:18px}
   .cta-block{width:auto}
   .cta-block .btn{width:auto;min-width:240px}
-  .hc{margin:0;order:0;flex:none;min-height:0}
-  .hc-card{width:clamp(190px,17vw,260px)}
-  .hc-stage{padding:40px 0 80px;margin-bottom:-36px}
+  .hc{width:calc(100% + 2*var(--gx));order:0;flex:none;min-height:0}
+  .hc-card{width:clamp(150px,min(15vw,22vh),240px)}
+  .hc::before{width:min(1100px,80vw);aspect-ratio:2.2}
+  .hc-stage{padding:28px 0 72px;margin-bottom:-40px;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 25%,#000 75%,transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 25%,#000 75%,transparent 100%)}
 
 }
 

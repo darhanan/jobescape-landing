@@ -218,6 +218,8 @@ document.documentElement.classList.add('js');
   var cards=[].slice.call(car.querySelectorAll('.hc-card'));
   var words=[].slice.call(document.querySelectorAll('#heroRot b'));
   var n=cards.length,cur=0,timer=0,INT=3200,hover=false,seen=true;
+  // each logo's color, for the glow behind the carousel
+  var col=cards.map(function(c){return getComputedStyle(c).getPropertyValue('--t').trim()});
   var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
   function off(k){var o=k-cur;if(o>n/2)o-=n;if(o<-n/2)o+=n;return o}
   function render(){cards.forEach(function(c,k){var o=off(k),a=Math.abs(o);
@@ -225,7 +227,8 @@ document.documentElement.classList.add('js');
       var L=[[0,1,1],[.98,.66,.6],[1.68,.45,.28],[2.2,.3,0]][Math.min(a,3)];
       c.style.setProperty('--x',(o<0?-1:1)*L[0]);c.style.setProperty('--sc',L[1]);c.style.setProperty('--op',L[2]);
       c.classList.toggle('on',o===0);c.classList.toggle('far',a>2)});
-    words.forEach(function(w,k){var was=w.classList.contains('on');w.classList.toggle('on',k===cur);w.classList.toggle('out',was&&k!==cur)})}
+    words.forEach(function(w,k){var was=w.classList.contains('on');w.classList.toggle('on',k===cur);w.classList.toggle('out',was&&k!==cur)});
+    if(col[cur])car.style.setProperty('--glow',col[cur])}
   function go(k){cur=(k+n)%n;render();schedule()}
   function schedule(){clearTimeout(timer);if(reduce||hover||!seen||document.hidden)return;timer=setTimeout(function(){go(cur+1)},INT)}
   var swiped=false;
