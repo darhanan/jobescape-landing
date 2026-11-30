@@ -104,8 +104,26 @@ document.documentElement.classList.add('js');
 
   // 5 · programs arrows (desktop)
   var pt=document.getElementById('progTrack');
+  function stepW(){var c=pt.children;return c.length>1?c[1].offsetLeft-c[0].offsetLeft:pt.clientWidth}
   document.querySelectorAll('[data-scroll]').forEach(function(b){b.addEventListener('click',function(){
-    pt.scrollBy({left:(+b.dataset.scroll)*(pt.firstElementChild.offsetWidth+16),behavior:'smooth'})})});
+    pt.scrollBy({left:(+b.dataset.scroll)*stepW(),behavior:'smooth'});hold(8000)})});
+
+  // programs autoplay: one card every 3.5s, back to the first after the last. Waits while the row is
+  // off screen, hovered, focused or just touched/clicked; off with reduced motion.
+  var progOn=false,hover=false,focus=false,holdUntil=0;
+  function hold(ms){holdUntil=Date.now()+ms}
+  if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+    pt.addEventListener('mouseenter',function(){hover=true});pt.addEventListener('mouseleave',function(){hover=false});
+    pt.addEventListener('focusin',function(){focus=true});pt.addEventListener('focusout',function(){focus=false});
+    ['pointerdown','wheel','touchstart'].forEach(function(ev){pt.addEventListener(ev,function(){hold(8000)},{passive:true})});
+    if('IntersectionObserver' in window)new IntersectionObserver(function(e){progOn=e[0].isIntersecting},{threshold:.4}).observe(pt);
+    else progOn=true;
+    setInterval(function(){
+      if(!progOn||hover||focus||document.hidden||Date.now()<holdUntil)return;
+      if(pt.scrollLeft+pt.clientWidth>=pt.scrollWidth-4)pt.scrollTo({left:0,behavior:'smooth'});
+      else pt.scrollBy({left:stepW(),behavior:'smooth'});
+    },3500);
+  }
 })();
 
 (function(){

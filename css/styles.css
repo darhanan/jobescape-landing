@@ -226,9 +226,7 @@ section[id]{scroll-margin-top:56px}
 .tile-p.big{grid-column:span 2;aspect-ratio:1/1.04}
 .tile-p.t6{grid-column:span 2;aspect-ratio:2.3/1}
 .tile-p img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:56% 30%;z-index:-2;transition:transform .7s var(--ease)}
-.pp{position:absolute;inset:0;z-index:-2;background:var(--sunk);display:flex;align-items:center;justify-content:center;transition:transform .7s var(--ease)}
-.pp .i{width:34%;height:34%;max-width:96px;max-height:96px;color:var(--line)}
-.tile-p:hover img,.tile-p:hover .pp{transform:scale(1.05)}
+.tile-p:hover img{transform:scale(1.05)}
 .tile-p:has(img)::after{content:"";position:absolute;inset:0;background:rgba(var(--scrim),.16);z-index:-1}
 .tile-p.big:has(img)::after{background:linear-gradient(180deg,rgba(var(--scrim),.35) 0,rgba(var(--scrim),0) 30%,rgba(var(--scrim),0) 55%,rgba(var(--scrim),.35) 100%)}
 .tile-p:not(:has(img)){color:var(--fg)}
@@ -253,18 +251,21 @@ section[id]{scroll-margin-top:56px}
 
 /* ---- 5 · programs ---- */
 .sec-head.row .arrows{display:none}
-.prog-track{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:0 var(--gx);scroll-padding:0 var(--gx)}
-.prog{position:relative;flex:0 0 82%;max-width:400px;aspect-ratio:4/5;border-radius:var(--r-m);overflow:hidden;scroll-snap-align:start;color:var(--on-dark);background:var(--sunk);isolation:isolate}
-.prog:has(img)::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(var(--scrim),.82) 0,rgba(var(--scrim),.35) 38%,rgba(var(--scrim),0) 60%);z-index:-1}
-.prog:not(:has(img)){color:var(--fg)}
-.prog .pp .i{color:var(--line)}
-.ptag{position:absolute;top:14px;left:16px;font-size:11px;font-weight:600;color:var(--muted)}
-.prog-txt{position:absolute;left:0;right:0;bottom:0;padding:20px}
-.prog h3{margin:0;font-size:24px;line-height:1.2;font-weight:700;letter-spacing:-.02em}
-.prog p{margin:6px 0 16px;font-size:15px;line-height:1.4;color:var(--on-dark-2)}
-.prog:not(:has(img)) p{color:var(--fg-2)}
-.btn-white{display:flex;align-items:center;justify-content:center;height:48px;border-radius:var(--r-s);background:var(--surface);color:var(--fg);border:1px solid var(--line);font-weight:600;font-size:16px;transition:background .15s}
-.btn-white:hover{background:var(--sunk)}
+.prog-track{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:8px var(--gx) 14px;scroll-padding:0 var(--gx)}
+/* cards: icon tile + title, a short description, topic chips, a link at the bottom */
+.prog{position:relative;flex:0 0 84%;max-width:400px;scroll-snap-align:start;display:flex;flex-direction:column;gap:14px;padding:22px;border-radius:24px;background:var(--surface);border:1px solid var(--line);box-shadow:var(--sh-card)}
+.prog-head{display:flex;align-items:center;gap:14px}
+.prog-ic{width:48px;height:48px;flex:none;border-radius:14px;background:var(--accent-soft);color:var(--accent-ink);display:flex;align-items:center;justify-content:center}
+.prog-ic .i{width:22px;height:22px}
+.prog h3{margin:0;font-size:20px;line-height:1.25;font-weight:600;letter-spacing:-.015em}
+.prog p{margin:4px 0 0;flex:1;font-size:16px;line-height:1.55;color:var(--fg-3)}
+.chips{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.chips li{height:32px;padding:0 12px;border-radius:var(--r-s);background:var(--sunk);font-size:14px;font-weight:500;color:var(--fg-2);display:flex;align-items:center}
+.prog-link{display:inline-flex;align-items:center;gap:6px;align-self:flex-start;margin-top:4px;font-size:16px;font-weight:600;color:var(--accent-ink)}
+.prog-link .i{width:16px;height:16px;transition:transform .2s var(--ease)}
+.prog-link:hover .i{transform:translateX(3px)}
+/* the whole card is the link's hit area */
+.prog-link::after{content:"";position:absolute;inset:0;border-radius:24px}
 
 /* ---- 6 · how it works ---- */
 /* phone: one card per row, top to bottom; 768+: 2 columns, 1100+: 4 columns */
@@ -395,11 +396,9 @@ section[id]{scroll-margin-top:56px}
   .sec-head.row .arrows{display:flex;gap:8px;flex:none}
   .arr{width:48px;height:48px;border-radius:var(--r-full);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;transition:background .15s}
   .arr:hover{background:var(--sunk)}
-  .prog-track{gap:16px;padding:0 var(--gx);scroll-padding:0 var(--gx)}
+  .prog-track{gap:16px;padding:8px var(--gx) 14px;scroll-padding:0 var(--gx)}
   /* cards grow with the screen so about 3.5 stay in view and the row still scrolls */
-  .prog{flex:0 0 clamp(360px,26vw,624px);max-width:none;aspect-ratio:4/4.4}
-  .prog-txt{padding:24px}
-  .prog .btn-white{display:inline-flex;height:44px;padding:0 20px;font-size:15px}
+  .prog{flex:0 0 clamp(340px,28vw,440px);max-width:none;padding:28px}
 
   .steps{grid-template-columns:repeat(2,1fr);gap:20px}
 
@@ -436,7 +435,7 @@ section[id]{scroll-margin-top:56px}
 /* ---------- very wide screens: cap the layout at 2400px and keep it centred ---------- */
 @media (min-width:2561px){
   .wrap,.rev-track{max-width:2400px}
-  .prog-track{padding:0 calc((100% - 2400px)/2 + var(--gx));scroll-padding:0 calc((100% - 2400px)/2 + var(--gx))}
+  .prog-track{padding:8px calc((100% - 2400px)/2 + var(--gx)) 14px;scroll-padding:0 calc((100% - 2400px)/2 + var(--gx))}
   .vc .scroll{right:calc((100% - 2400px)/2 + var(--gx))}
 }
 
