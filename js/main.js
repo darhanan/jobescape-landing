@@ -3,8 +3,8 @@ document.documentElement.classList.add('js');
 (function(){
   // soft reveal on scroll (#roles → .final): headings first, then the cards of each grid 60ms apart.
   // Runs first so a later error can't leave content hidden; CSS hides only .r elements, only under html.js.
-  var heads='#roles .sec-head,#programs .sec-head,#how .sec-head,#certificate .cert-txt,#reviews .sec-head,#faq .sec-head,.final h2';
-  var grids='#roles .mosaic,#progTrack,#how .steps,#certificate .cert,#reviews .rev-track,#faq .acc,.final .fi-copy';
+  var heads='#roles .sec-head,#programs .sec-head,#progCar,#how .sec-head,#certificate .cert-txt,#reviews .sec-head,#faq .sec-head,.final h2';
+  var grids='#roles .mosaic,#how .steps,#certificate .cert,#reviews .rev-track,#faq .acc,.final .fi-copy';
   var watch=[];
   [].forEach.call(document.querySelectorAll(heads),function(el){el.classList.add('r');watch.push(el)});
   [].forEach.call(document.querySelectorAll(grids),function(g){var k=0;
@@ -100,51 +100,52 @@ document.documentElement.classList.add('js');
     new IntersectionObserver(function(e){visible=e[0].isIntersecting;if(visible&&!loaded)load();if(want())play();else if(!visible&&!v.paused)v.pause()},{threshold:.35}).observe(box);
   }else{load();if(!reduce)play()}
 
-  // 5 · programs: a slow, continuous drift (Cosmos-style), looping forever. The cards are cloned once so
-  // the row wraps without a jump. The drift eases to a stop while the row is hovered, focused or touched,
-  // and eases back in a few seconds after the last touch/click/wheel. Off screen or in a hidden tab it
-  // doesn't run. With reduced motion: no drift, no clones, plain snap scrolling with arrows.
-  var pt=document.getElementById('progTrack'),reduceP=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var cards=[].slice.call(pt.children),SPEED=32;           // px per second
-  function stepW(){return cards.length>1?cards[1].offsetLeft-cards[0].offsetLeft:pt.clientWidth}
-  var setW=0,pos=0,vel=0,progOn=false,hover=false,focus=false,touching=false,holdUntil=0,last=0;
-  function hold(ms){holdUntil=Math.max(holdUntil,performance.now()+ms)}
-  function wrap(){if(!setW)return;var x=pt.scrollLeft;if(x>=setW)x-=setW;else if(x<1)x+=setW;else return;pt.scrollLeft=x;pos=x}
-  if(!reduceP){
-    cards.forEach(function(c){var k=c.cloneNode(true);k.setAttribute('aria-hidden','true');   // not inert: the copies must stay clickable/hoverable
-      k.querySelectorAll('a').forEach(function(a){a.tabIndex=-1});pt.appendChild(k)});
-    pt.classList.add('drift');
-    function measure(){setW=pt.children[cards.length].offsetLeft-cards[0].offsetLeft}
-    measure();addEventListener('resize',function(){measure();wrap()});
-    pt.addEventListener('mouseenter',function(){hover=true});pt.addEventListener('mouseleave',function(){hover=false});
-    pt.addEventListener('focusin',function(){focus=true});pt.addEventListener('focusout',function(){focus=false});
-    pt.addEventListener('touchstart',function(){touching=true;vel=0},{passive:true});
-    pt.addEventListener('touchend',function(){touching=false;hold(3000)},{passive:true});
-    ['pointerdown','wheel'].forEach(function(ev){pt.addEventListener(ev,function(){vel=0;hold(3000)},{passive:true})});
-    if('IntersectionObserver' in window)new IntersectionObserver(function(e){progOn=e[0].isIntersecting;if(progOn)kick()},{threshold:.1}).observe(pt);
-    else progOn=true;
-    var raf=0;
-    function kick(){if(!raf){last=0;raf=requestAnimationFrame(tick)}}
-    function tick(t){raf=0;
-      if(!progOn||document.hidden)return;                    // IntersectionObserver / visibilitychange restart it
-      var dt=last?Math.min((t-last)/1000,.05):0;last=t;
-      var still=hover||focus||touching||t<holdUntil;
-      var target=still?0:SPEED;
-      vel+=(target-vel)*Math.min(1,dt*(still?6:1.5));         // stop quickly, start gently
-      if(!still&&Math.abs(pt.scrollLeft-pos)>2)pos=pt.scrollLeft;  // the user moved it: carry on from there
-      if(vel>.05){pos+=vel*dt;pt.scrollLeft=pos;if(pos>=setW){pos-=setW;pt.scrollLeft=pos}}
-      else if(!still)pos=pt.scrollLeft;
-      if(!still&&!touching)wrap();
-      raf=requestAnimationFrame(tick);
-    }
-    document.addEventListener('visibilitychange',function(){if(!document.hidden)kick()});
-    kick();
-  }
-  // arrows (desktop): one card per click; in the looped row, step from the matching copy so it never hits an end
-  document.querySelectorAll('[data-scroll]').forEach(function(b){b.addEventListener('click',function(){
-    var d=+b.dataset.scroll,w=stepW();
-    if(setW){if(d>0&&pt.scrollLeft+w>=setW)pt.scrollLeft-=setW;else if(d<0&&pt.scrollLeft-w<0)pt.scrollLeft+=setW}
-    vel=0;hold(4000);pt.scrollBy({left:d*w,behavior:'smooth'})})});
+})();
+
+(function(){
+  // 5 · programs: Cosmos-style carousel. The active card is in the middle and raised; the rest line up on
+  // both sides, lower, with dimmed text. Arrows, a swipe, a click on a side card or tabbing into it moves
+  // the row; it loops. It also turns by itself every 4.5s while on screen, not while the pointer is on it
+  // or focus is inside, and never with reduced motion.
+  var car=document.getElementById('progCar');if(!car)return;
+  var cards=[].slice.call(document.getElementById('progStage').children);
+  var n=cards.length,cur=0,timer=0,INT=4500,MOVE=700,hover=false,focus=false,seen=true,prev=cards.map(function(){return null});
+  var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches,HIDE=Math.floor(n/2);
+  function off(k){var o=k-cur;if(o>n/2)o-=n;if(o<-n/2)o+=n;return o}
+  function place(c,x,op){c.style.setProperty('--x',x);c.style.setProperty('--op',op)}
+  function snap(c,fn){c.classList.add('no-tr');fn();void c.offsetWidth;c.classList.remove('no-tr')}
+  function render(first){cards.forEach(function(c,k){var o=off(k),a=Math.abs(o),p=prev[k],op=a>=HIDE?0:1;
+      var midWrap=!!c._t;clearTimeout(c._t);c._t=0;
+      c.style.zIndex=10-a;c.classList.toggle('on',o===0);
+      c.setAttribute('aria-hidden',a>=HIDE?'true':'false');c.querySelector('a').tabIndex=a>=HIDE?-1:0;
+      if(first||p===null||midWrap){snap(c,function(){place(c,o,op)});c.classList.toggle('far',a>=HIDE)}
+      else if(Math.abs(o-p)>=HIDE){
+        // wrapped round: slide out further the way it was going while fading, then jump to the other end unseen
+        place(c,p+(p<0?-1:1),0);
+        c._t=setTimeout(function(){c._t=0;snap(c,function(){place(c,o,0)});c.classList.toggle('far',a>=HIDE);
+          requestAnimationFrame(function(){c.style.setProperty('--op',op)})},MOVE);
+      }else{c.classList.remove('far');place(c,o,op);if(a>=HIDE)c._t=setTimeout(function(){c._t=0;c.classList.add('far')},MOVE)}
+      prev[k]=o})}
+  function go(k){cur=((k%n)+n)%n;render();schedule()}
+  function schedule(){clearTimeout(timer);if(reduce||hover||focus||!seen||document.hidden)return;timer=setTimeout(function(){go(cur+1)},INT)}
+  document.querySelectorAll('[data-pc]').forEach(function(b){b.addEventListener('click',function(){go(cur+(+b.dataset.pc))})});
+  var swiped=false;
+  cards.forEach(function(c,k){
+    c.addEventListener('click',function(e){if(swiped){swiped=false;e.preventDefault();return}if(k!==cur){e.preventDefault();go(k)}});
+    // only keyboard focus moves the row: a mouse click on a side card's button must not count as focus first
+    c.addEventListener('focusin',function(e){if(k!==cur&&e.target.matches(':focus-visible'))go(k)})});
+  car.addEventListener('pointerenter',function(e){if(e.pointerType!=='mouse')return;hover=true;clearTimeout(timer)});
+  car.addEventListener('pointerleave',function(e){if(e.pointerType!=='mouse')return;hover=false;schedule()});
+  car.addEventListener('focusin',function(e){if(!e.target.matches(':focus-visible'))return;focus=true;clearTimeout(timer)});
+  car.addEventListener('focusout',function(e){if(!car.contains(e.relatedTarget)){focus=false;schedule()}});
+  document.addEventListener('visibilitychange',schedule);
+  var x0=null,y0=0;
+  car.addEventListener('pointerdown',function(e){x0=e.clientX;y0=e.clientY;swiped=false},{passive:true});
+  car.addEventListener('pointerup',function(e){if(x0===null)return;var dx=e.clientX-x0,dy=e.clientY-y0;x0=null;
+    if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)){swiped=true;go(cur+(dx<0?1:-1))}},{passive:true});
+  car.addEventListener('pointercancel',function(){x0=null});
+  if('IntersectionObserver' in window)new IntersectionObserver(function(e){seen=e[0].isIntersecting;schedule()},{threshold:.3}).observe(car);
+  render(true);schedule();
 })();
 
 (function(){

@@ -266,13 +266,34 @@ section[id]{scroll-margin-top:56px}
 .g-m .i{width:14px;height:14px}
 
 /* ---- 5 · programs ---- */
-.sec-head.row .arrows{display:none}
-.prog-track{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:8px var(--gx) 14px;scroll-padding:0 var(--gx)}
-/* JS drifts the row on its own (continuous loop); snapping would fight that */
-.prog-track.drift{scroll-snap-type:none}
-/* cards (Cosmos-style "clusters"): an illustration on top, then title, description, topic chips, link */
-.prog{position:relative;flex:0 0 84%;max-width:400px;scroll-snap-align:start;display:flex;flex-direction:column;padding:8px;border-radius:24px;background:var(--surface);border:1px solid var(--line);box-shadow:var(--sh-card)}
-.prog-body{display:flex;flex-direction:column;gap:14px;flex:1;padding:18px 14px 14px}
+/* Cosmos-style carousel: every card sits in one grid cell (so all are as tall as the tallest) and main.js
+   moves it with --x (in card widths, gap included). The active card (.on) is raised; the others sit lower
+   with dimmed text and a gray button. Clicking a side card brings it to the middle. */
+.pc-car{overflow-x:clip}
+.pc-stage{--pg:14px;display:grid;justify-items:center;padding:8px 0 28px;touch-action:pan-y;user-select:none}
+.pc{--y:22px;--ease-c:cubic-bezier(.32,.72,0,1);grid-area:1/1;width:min(80vw,340px);display:flex;flex-direction:column;padding:8px;border-radius:24px;
+  background:var(--surface);border:1px solid var(--line);box-shadow:var(--sh-card);
+  transform:translate(calc(var(--x,0)*(100% + var(--pg))),var(--y));opacity:var(--op,1);
+  transition:transform .7s var(--ease-c),opacity .7s var(--ease-c),box-shadow .7s var(--ease-c);will-change:transform;cursor:pointer}
+.pc.on{--y:0px;cursor:default;box-shadow:0 2px 8px rgba(0,0,0,.05),0 22px 44px -16px rgba(24,24,27,.22)}
+.pc.no-tr{transition:none}
+.pc.far{pointer-events:none;visibility:hidden}
+.pc-body{display:flex;flex-direction:column;align-items:center;text-align:center;flex:1;padding:18px 12px 12px}
+.pc h3{margin:0;font-size:20px;line-height:1.25;font-weight:600;letter-spacing:-.015em;color:var(--fg);transition:color .5s}
+.pc p{margin:8px 0 0;flex:1;font-size:16px;line-height:1.5;color:var(--fg-3);text-wrap:balance;transition:color .5s}
+.pc:not(.on) h3{color:var(--muted)}
+.pc:not(.on) p{color:#A1A1AA}
+/* the button: our accent button, smaller; gray on the side cards */
+.pc-btn{margin-top:18px;height:44px;padding:0 22px;border-radius:var(--r-s);display:inline-flex;align-items:center;justify-content:center;
+  font-size:16px;font-weight:600;background:var(--sunk);color:var(--muted);transition:background .5s,color .5s,transform .15s var(--ease)}
+.pc.on .pc-btn{background:var(--accent);color:var(--on-dark)}
+.pc.on .pc-btn:hover{background:var(--accent-h)}
+.pc.on .pc-btn:active{transform:scale(.97)}
+.pc-nav{display:flex;justify-content:center;gap:12px}
+.arr{width:48px;height:48px;border-radius:var(--r-full);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;color:var(--fg);transition:background .15s,transform .15s var(--ease)}
+.arr:hover{background:var(--sunk)}
+.arr:active{transform:scale(.94)}
+.arr .i{width:18px;height:18px}
 /* the cluster: three logos fanned out on a soft wash of their own colors (--a center, --b left, --c right).
    Placeholder art: swap the <img>s for real illustrations later. */
 .prog-art{position:relative;aspect-ratio:4/3;border-radius:var(--r-m);overflow:hidden;isolation:isolate;
@@ -280,27 +301,17 @@ section[id]{scroll-margin-top:56px}
     radial-gradient(50% 60% at 12% 30%,color-mix(in srgb,var(--b) 20%,transparent),transparent 70%),
     radial-gradient(50% 60% at 88% 30%,color-mix(in srgb,var(--c) 20%,transparent),transparent 70%),
     var(--sunk)}
-.pa{position:absolute;left:50%;top:52%;width:34%;height:auto;-webkit-user-drag:none;user-select:none;
-  translate:-50% -50%;transition:transform .6s var(--ease),scale .6s var(--ease),filter .6s var(--ease)}
+.pa{position:absolute;left:50%;top:52%;width:34%;height:auto;-webkit-user-drag:none;user-select:none;pointer-events:none;
+  translate:-50% -50%;transition:transform .7s var(--ease-c,var(--ease)),scale .7s var(--ease-c,var(--ease)),filter .7s}
 .pa-c{width:46%;z-index:2;filter:drop-shadow(0 18px 22px color-mix(in srgb,var(--a) 40%,transparent))}
-.pa-l{transform:translateX(-62%) rotate(-14deg) scale(.92);filter:drop-shadow(0 12px 16px color-mix(in srgb,var(--b) 30%,transparent))}
-.pa-r{transform:translateX(62%) rotate(14deg) scale(.92);filter:drop-shadow(0 12px 16px color-mix(in srgb,var(--c) 30%,transparent))}
-.prog h3{margin:0;font-size:20px;line-height:1.25;font-weight:600;letter-spacing:-.015em}
-.prog p{margin:-6px 0 0;flex:1;font-size:16px;line-height:1.55;color:var(--fg-3)}
-.chips{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
-.chips li{height:32px;padding:0 12px;border-radius:var(--r-s);background:var(--sunk);font-size:14px;font-weight:500;color:var(--fg-2);display:flex;align-items:center}
-.prog-link{display:inline-flex;align-items:center;gap:6px;align-self:flex-start;margin-top:4px;font-size:16px;font-weight:600;color:var(--accent-ink)}
-.prog-link .i{width:16px;height:16px;transition:transform .2s var(--ease)}
-.prog-link:hover .i{transform:translateX(3px)}
-/* the whole card is the link's hit area */
-.prog-link::after{content:"";position:absolute;inset:0;border-radius:24px}
+.pa-l{transform:translateX(-58%) rotate(-12deg) scale(.9);filter:drop-shadow(0 12px 16px color-mix(in srgb,var(--b) 30%,transparent))}
+.pa-r{transform:translateX(58%) rotate(12deg) scale(.9);filter:drop-shadow(0 12px 16px color-mix(in srgb,var(--c) 30%,transparent))}
+/* the active card opens its fan a moment after it arrives; side cards keep it closed */
+.pc.on .pa-l{transform:translateX(-80%) rotate(-18deg) scale(.96);transition-delay:.12s}
+.pc.on .pa-r{transform:translateX(80%) rotate(18deg) scale(.96);transition-delay:.12s}
+.pc.on .pa-c{scale:1.06;transition-delay:.12s}
 @media (prefers-reduced-motion:no-preference){
-  /* the center logo floats; on hover/focus the fan opens wider and the center lifts */
-  .pa-c{animation:bob 5s ease-in-out infinite}
-  .prog:nth-child(even) .pa-c{animation-delay:-2.5s}
-  .prog:hover .pa-l,.prog:focus-within .pa-l{transform:translateX(-84%) rotate(-20deg) scale(.96)}
-  .prog:hover .pa-r,.prog:focus-within .pa-r{transform:translateX(84%) rotate(20deg) scale(.96)}
-  .prog:hover .pa-c,.prog:focus-within .pa-c{scale:1.08}
+  .pc.on .pa-c{animation:bob 5s ease-in-out infinite}
 }
 
 /* ---- 6 · how it works ---- */
@@ -427,15 +438,9 @@ section[id]{scroll-margin-top:56px}
   .tile-p.big>b{font-size:26px}
   .tile-p:not(.big)>b{left:20px;bottom:18px}
 
-  .sec-head.row{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;max-width:none;text-align:left;margin-left:0;margin-right:0}
-  .sec-head.row>div:first-child{max-width:680px}
-  .sec-head.row .arrows{display:flex;gap:8px;flex:none}
-  .arr{width:48px;height:48px;border-radius:var(--r-full);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;transition:background .15s}
-  .arr:hover{background:var(--sunk)}
-  .prog-track{gap:16px;padding:8px var(--gx) 14px;scroll-padding:0 var(--gx)}
-  /* cards grow with the screen so about 3.5 stay in view and the row still scrolls */
-  .prog{flex:0 0 clamp(320px,26vw,420px);max-width:none;padding:10px}
-  .prog-body{padding:20px 18px 18px}
+  .pc-stage{--pg:24px;padding:12px 0 36px}
+  .pc{--y:28px;width:clamp(300px,24vw,380px);padding:10px}
+  .pc-body{padding:22px 16px 16px}
 
   .steps{grid-template-columns:repeat(2,1fr);gap:20px}
 
@@ -472,7 +477,6 @@ section[id]{scroll-margin-top:56px}
 /* ---------- very wide screens: cap the layout at 2400px and keep it centred ---------- */
 @media (min-width:2561px){
   .wrap,.rev-track{max-width:2400px}
-  .prog-track{padding:8px calc((100% - 2400px)/2 + var(--gx)) 14px;scroll-padding:0 calc((100% - 2400px)/2 + var(--gx))}
 }
 
 
@@ -527,11 +531,10 @@ section[id]{scroll-margin-top:56px}
 @keyframes shine{0%{left:-60%}22%,100%{left:130%}}
 /* cards lift a little under the pointer */
 @media (prefers-reduced-motion:no-preference) and (hover:hover){
-  .step,.rev,.prog,.cert-media{transition:transform .35s var(--ease),box-shadow .35s var(--ease)}
+  .step,.rev,.cert-media{transition:transform .35s var(--ease),box-shadow .35s var(--ease)}
   .step:hover,.rev:hover{transform:translateY(-4px);box-shadow:0 2px 8px rgba(0,0,0,.05),0 18px 36px -12px rgba(24,24,27,.18)}
-  .prog:hover{transform:translateY(-4px)}
   .cert-media:hover img{transform:rotate(0) scale(1.03)}
   .js #certificate .cert.in .cert-media:hover img{transition:transform .5s var(--ease)}
   /* revealed cards keep the reveal timing for opacity/translate/blur and add their own hover timing */
-  .js .in>.step.r,.js .in>.rev.r,.js .in>.prog.r{transition:opacity .7s var(--ease) var(--d,0ms),translate .7s var(--ease) var(--d,0ms),filter .7s var(--ease) var(--d,0ms),transform .35s var(--ease),box-shadow .35s var(--ease)}
+  .js .in>.step.r,.js .in>.rev.r{transition:opacity .7s var(--ease) var(--d,0ms),translate .7s var(--ease) var(--d,0ms),filter .7s var(--ease) var(--d,0ms),transform .35s var(--ease),box-shadow .35s var(--ease)}
 }
