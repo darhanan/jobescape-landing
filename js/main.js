@@ -235,48 +235,31 @@ document.documentElement.classList.add('js');
 })();
 
 (function(){
-  // hero: one tool logo in focus at a time; the blue word in the headline follows it. The carousel is decoration
-  // (aria-hidden; the h1 reads the tool list). Turns every 2.4s; waits while hovered, off screen or the tab is hidden.
-  // Swipe or a side tile moves it by hand. With reduced motion it never turns on its own.
+  // hero: the tool logos flow right to left without stopping, like a turntable: each one grows as it passes the
+  // middle and shrinks and fades towards the edges. Decoration only (aria-hidden; the h1 names the tools).
+  // Runs while on screen and the tab is visible; with reduced motion the logos stand still.
   var car=document.getElementById('heroCar');if(!car)return;
-  var cards=[].slice.call(car.querySelectorAll('.hc-card'));
-  var words=[].slice.call(document.querySelectorAll('#heroRot b'));
-  var n=cards.length,cur=0,timer=0,INT=2400,hover=false,seen=true;
-  var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var MOVE=800; // ms, same as the .hc-card transition in styles.css
-  function off(k){var o=k-cur;if(o>n/2)o-=n;if(o<-n/2)o+=n;return o}
-  // place by distance from the active logo: [offset in tile widths, scale, opacity]. On desktop the two outer
-  // logos would sit under the copy, so they stay invisible there.
-  var mqD=matchMedia('(min-width:768px)'),prev=cards.map(function(){return null});
-  function look(a){return [[0,1,1],[.98,.66,.6],[1.68,.45,mqD.matches?0:.26],[2.3,.3,0]][Math.min(a,3)]}
-  function place(c,x,sc,op){c.style.setProperty('--x',x);c.style.setProperty('--sc',sc);c.style.setProperty('--op',op)}
-  function snap(c,fn){c.classList.add('no-tr');fn();void c.offsetWidth;c.classList.remove('no-tr')}
-  function render(first){cards.forEach(function(c,k){var o=off(k),a=Math.abs(o),L=look(a),p=prev[k],side=o<0?-1:1;
-      // a wrap still in flight (fast clicks): it's invisible, so put it straight where it belongs
-      var midWrap=!!c._t;clearTimeout(c._t);c._t=0;
-      c.style.zIndex=10-a;c.classList.toggle('on',o===0);c.classList.toggle('far',a>2);
-      if(first||p===null||midWrap)snap(c,function(){place(c,side*L[0],L[1],L[2])});
-      else if(Math.abs(o-p)>=3){
-        // wrapped round: fade out further the way it was going, then move to the other side while invisible
-        var ps=p<0?-1:1;place(c,ps*2.3,.3,0);
-        // …then fade in at the new spot
-        c._t=setTimeout(function(){c._t=0;snap(c,function(){place(c,side*L[0],L[1],0)});requestAnimationFrame(function(){c.style.setProperty('--op',L[2])})},MOVE);
-      }else place(c,side*L[0],L[1],L[2]);
-      prev[k]=o});
-    words.forEach(function(w,k){var was=w.classList.contains('on');w.classList.toggle('on',k===cur);w.classList.toggle('out',was&&k!==cur)})}
-  function go(k){cur=(k+n)%n;render();schedule()}
-  function schedule(){clearTimeout(timer);if(reduce||hover||!seen||document.hidden)return;timer=setTimeout(function(){go(cur+1)},INT)}
-  var swiped=false;
-  cards.forEach(function(c,k){c.addEventListener('click',function(){if(swiped){swiped=false;return}if(k!==cur)go(k)})});
-  // hover pause only for a real mouse: touch fires an enter on tap but no leave
-  car.addEventListener('pointerenter',function(e){if(e.pointerType!=='mouse')return;hover=true;clearTimeout(timer)});
-  car.addEventListener('pointerleave',function(e){if(e.pointerType!=='mouse')return;hover=false;schedule()});
-  document.addEventListener('visibilitychange',schedule);
-  var x0=null;
-  car.addEventListener('pointerdown',function(e){x0=e.clientX;swiped=false},{passive:true});
-  car.addEventListener('pointerup',function(e){if(x0===null)return;var dx=e.clientX-x0;x0=null;if(Math.abs(dx)>40){swiped=true;go(cur+(dx<0?1:-1))}},{passive:true});
-  car.addEventListener('pointercancel',function(){x0=null});
-  if('IntersectionObserver' in window)new IntersectionObserver(function(e){seen=e[0].isIntersecting;schedule()},{threshold:.3}).observe(car);
-  render(true);schedule();
-  (mqD.addEventListener?mqD.addEventListener.bind(mqD,'change'):mqD.addListener.bind(mqD))(function(){render(true)});
+  var stage=document.getElementById('hcStage'),cards=[].slice.call(car.querySelectorAll('.hc-card'));
+  var n=cards.length,SPEED=1/2.6;  // logos per second: one passes the middle every 2.6s
+  var mqD=matchMedia('(min-width:768px)'),reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // [offset in tile widths, scale, opacity] at a distance of 0, 1, 2, 3 tiles from the middle; in between it
+  // blends. On desktop the outer logos would sit under the copy, so they fade out sooner there.
+  function table(){return [[0,1,1],[.98,.66,.6],[1.68,.45,mqD.matches?0:.26],[2.3,.3,0]]}
+  var T=table();
+  function look(a){var i=Math.min(Math.floor(a),2),f=Math.min(a-i,1),A=T[i],B=T[i+1];
+    return [A[0]+(B[0]-A[0])*f,A[1]+(B[1]-A[1])*f,A[2]+(B[2]-A[2])*f]}
+  var pos=0,last=0,raf=0,seen=true;
+  function draw(){cards.forEach(function(c,k){var o=k-pos;o-=n*Math.round(o/n);   // -n/2..n/2
+      var a=Math.abs(o),L=look(a),s=o<0?-1:1;
+      c.style.setProperty('--x',(s*L[0]).toFixed(4));c.style.setProperty('--sc',L[1].toFixed(4));c.style.setProperty('--op',L[2].toFixed(3));
+      c.style.zIndex=100-Math.round(a*10)})}
+  function tick(t){raf=0;if(!seen||document.hidden){last=0;return}
+    var dt=last?Math.min((t-last)/1000,.1):0;last=t;
+    pos=(pos+dt*SPEED)%n;draw();raf=requestAnimationFrame(tick)}
+  function run(){if(!reduce&&!raf&&seen&&!document.hidden)raf=requestAnimationFrame(tick)}
+  stage.classList.add('flow');draw();
+  (mqD.addEventListener?mqD.addEventListener.bind(mqD,'change'):mqD.addListener.bind(mqD))(function(){T=table();draw()});
+  document.addEventListener('visibilitychange',run);
+  if('IntersectionObserver' in window)new IntersectionObserver(function(e){seen=e[0].isIntersecting;run()}).observe(car);
+  run();
 })();
