@@ -268,13 +268,25 @@ section[id]{scroll-margin-top:56px}
 /* ---- 5 · programs ---- */
 .sec-head.row .arrows{display:none}
 .prog-track{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:8px var(--gx) 14px;scroll-padding:0 var(--gx)}
-/* cards: icon tile + title, a short description, topic chips, a link at the bottom */
-.prog{position:relative;flex:0 0 84%;max-width:400px;scroll-snap-align:start;display:flex;flex-direction:column;gap:14px;padding:22px;border-radius:24px;background:var(--surface);border:1px solid var(--line);box-shadow:var(--sh-card)}
-.prog-head{display:flex;align-items:center;gap:14px}
-.prog-ic{width:48px;height:48px;flex:none;border-radius:14px;background:var(--accent-soft);color:var(--accent-ink);display:flex;align-items:center;justify-content:center}
-.prog-ic .i{width:22px;height:22px}
+/* JS drifts the row on its own (continuous loop); snapping would fight that */
+.prog-track.drift{scroll-snap-type:none}
+/* cards (Cosmos-style "clusters"): an illustration on top, then title, description, topic chips, link */
+.prog{position:relative;flex:0 0 84%;max-width:400px;scroll-snap-align:start;display:flex;flex-direction:column;padding:8px;border-radius:24px;background:var(--surface);border:1px solid var(--line);box-shadow:var(--sh-card)}
+.prog-body{display:flex;flex-direction:column;gap:14px;flex:1;padding:18px 14px 14px}
+/* the cluster: three logos fanned out on a soft wash of their own colors (--a center, --b left, --c right).
+   Placeholder art: swap the <img>s for real illustrations later. */
+.prog-art{position:relative;aspect-ratio:4/3;border-radius:var(--r-m);overflow:hidden;isolation:isolate;
+  background:radial-gradient(60% 70% at 50% 62%,color-mix(in srgb,var(--a) 26%,transparent),transparent 70%),
+    radial-gradient(50% 60% at 12% 30%,color-mix(in srgb,var(--b) 20%,transparent),transparent 70%),
+    radial-gradient(50% 60% at 88% 30%,color-mix(in srgb,var(--c) 20%,transparent),transparent 70%),
+    var(--sunk)}
+.pa{position:absolute;left:50%;top:52%;width:34%;height:auto;-webkit-user-drag:none;user-select:none;
+  translate:-50% -50%;transition:transform .6s var(--ease),scale .6s var(--ease),filter .6s var(--ease)}
+.pa-c{width:46%;z-index:2;filter:drop-shadow(0 18px 22px color-mix(in srgb,var(--a) 40%,transparent))}
+.pa-l{transform:translateX(-62%) rotate(-14deg) scale(.92);filter:drop-shadow(0 12px 16px color-mix(in srgb,var(--b) 30%,transparent))}
+.pa-r{transform:translateX(62%) rotate(14deg) scale(.92);filter:drop-shadow(0 12px 16px color-mix(in srgb,var(--c) 30%,transparent))}
 .prog h3{margin:0;font-size:20px;line-height:1.25;font-weight:600;letter-spacing:-.015em}
-.prog p{margin:4px 0 0;flex:1;font-size:16px;line-height:1.55;color:var(--fg-3)}
+.prog p{margin:-6px 0 0;flex:1;font-size:16px;line-height:1.55;color:var(--fg-3)}
 .chips{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
 .chips li{height:32px;padding:0 12px;border-radius:var(--r-s);background:var(--sunk);font-size:14px;font-weight:500;color:var(--fg-2);display:flex;align-items:center}
 .prog-link{display:inline-flex;align-items:center;gap:6px;align-self:flex-start;margin-top:4px;font-size:16px;font-weight:600;color:var(--accent-ink)}
@@ -282,6 +294,14 @@ section[id]{scroll-margin-top:56px}
 .prog-link:hover .i{transform:translateX(3px)}
 /* the whole card is the link's hit area */
 .prog-link::after{content:"";position:absolute;inset:0;border-radius:24px}
+@media (prefers-reduced-motion:no-preference){
+  /* the center logo floats; on hover/focus the fan opens wider and the center lifts */
+  .pa-c{animation:bob 5s ease-in-out infinite}
+  .prog:nth-child(even) .pa-c{animation-delay:-2.5s}
+  .prog:hover .pa-l,.prog:focus-within .pa-l{transform:translateX(-84%) rotate(-20deg) scale(.96)}
+  .prog:hover .pa-r,.prog:focus-within .pa-r{transform:translateX(84%) rotate(20deg) scale(.96)}
+  .prog:hover .pa-c,.prog:focus-within .pa-c{scale:1.08}
+}
 
 /* ---- 6 · how it works ---- */
 /* phone: one card per row, top to bottom; 768+: 2 columns, 1100+: 4 columns */
@@ -414,7 +434,8 @@ section[id]{scroll-margin-top:56px}
   .arr:hover{background:var(--sunk)}
   .prog-track{gap:16px;padding:8px var(--gx) 14px;scroll-padding:0 var(--gx)}
   /* cards grow with the screen so about 3.5 stay in view and the row still scrolls */
-  .prog{flex:0 0 clamp(340px,28vw,440px);max-width:none;padding:28px}
+  .prog{flex:0 0 clamp(320px,26vw,420px);max-width:none;padding:10px}
+  .prog-body{padding:20px 18px 18px}
 
   .steps{grid-template-columns:repeat(2,1fr);gap:20px}
 

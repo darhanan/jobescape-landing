@@ -100,28 +100,51 @@ document.documentElement.classList.add('js');
     new IntersectionObserver(function(e){visible=e[0].isIntersecting;if(visible&&!loaded)load();if(want())play();else if(!visible&&!v.paused)v.pause()},{threshold:.35}).observe(box);
   }else{load();if(!reduce)play()}
 
-  // 5 · programs arrows (desktop)
-  var pt=document.getElementById('progTrack');
-  function stepW(){var c=pt.children;return c.length>1?c[1].offsetLeft-c[0].offsetLeft:pt.clientWidth}
-  document.querySelectorAll('[data-scroll]').forEach(function(b){b.addEventListener('click',function(){
-    pt.scrollBy({left:(+b.dataset.scroll)*stepW(),behavior:'smooth'});hold(8000)})});
-
-  // programs autoplay: one card every 3.5s, back to the first after the last. Waits while the row is
-  // off screen, hovered, focused or just touched/clicked; off with reduced motion.
-  var progOn=false,hover=false,focus=false,holdUntil=0;
-  function hold(ms){holdUntil=Date.now()+ms}
-  if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+  // 5 · programs: a slow, continuous drift (Cosmos-style), looping forever. The cards are cloned once so
+  // the row wraps without a jump. The drift eases to a stop while the row is hovered, focused or touched,
+  // and eases back in a few seconds after the last touch/click/wheel. Off screen or in a hidden tab it
+  // doesn't run. With reduced motion: no drift, no clones, plain snap scrolling with arrows.
+  var pt=document.getElementById('progTrack'),reduceP=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var cards=[].slice.call(pt.children),SPEED=32;           // px per second
+  function stepW(){return cards.length>1?cards[1].offsetLeft-cards[0].offsetLeft:pt.clientWidth}
+  var setW=0,pos=0,vel=0,progOn=false,hover=false,focus=false,touching=false,holdUntil=0,last=0;
+  function hold(ms){holdUntil=Math.max(holdUntil,performance.now()+ms)}
+  function wrap(){if(!setW)return;var x=pt.scrollLeft;if(x>=setW)x-=setW;else if(x<1)x+=setW;else return;pt.scrollLeft=x;pos=x}
+  if(!reduceP){
+    cards.forEach(function(c){var k=c.cloneNode(true);k.setAttribute('aria-hidden','true');   // not inert: the copies must stay clickable/hoverable
+      k.querySelectorAll('a').forEach(function(a){a.tabIndex=-1});pt.appendChild(k)});
+    pt.classList.add('drift');
+    function measure(){setW=pt.children[cards.length].offsetLeft-cards[0].offsetLeft}
+    measure();addEventListener('resize',function(){measure();wrap()});
     pt.addEventListener('mouseenter',function(){hover=true});pt.addEventListener('mouseleave',function(){hover=false});
     pt.addEventListener('focusin',function(){focus=true});pt.addEventListener('focusout',function(){focus=false});
-    ['pointerdown','wheel','touchstart'].forEach(function(ev){pt.addEventListener(ev,function(){hold(8000)},{passive:true})});
-    if('IntersectionObserver' in window)new IntersectionObserver(function(e){progOn=e[0].isIntersecting},{threshold:.4}).observe(pt);
+    pt.addEventListener('touchstart',function(){touching=true;vel=0},{passive:true});
+    pt.addEventListener('touchend',function(){touching=false;hold(3000)},{passive:true});
+    ['pointerdown','wheel'].forEach(function(ev){pt.addEventListener(ev,function(){vel=0;hold(3000)},{passive:true})});
+    if('IntersectionObserver' in window)new IntersectionObserver(function(e){progOn=e[0].isIntersecting;if(progOn)kick()},{threshold:.1}).observe(pt);
     else progOn=true;
-    setInterval(function(){
-      if(!progOn||hover||focus||document.hidden||Date.now()<holdUntil)return;
-      if(pt.scrollLeft+pt.clientWidth>=pt.scrollWidth-4)pt.scrollTo({left:0,behavior:'smooth'});
-      else pt.scrollBy({left:stepW(),behavior:'smooth'});
-    },3500);
+    var raf=0;
+    function kick(){if(!raf){last=0;raf=requestAnimationFrame(tick)}}
+    function tick(t){raf=0;
+      if(!progOn||document.hidden)return;                    // IntersectionObserver / visibilitychange restart it
+      var dt=last?Math.min((t-last)/1000,.05):0;last=t;
+      var still=hover||focus||touching||t<holdUntil;
+      var target=still?0:SPEED;
+      vel+=(target-vel)*Math.min(1,dt*(still?6:1.5));         // stop quickly, start gently
+      if(!still&&Math.abs(pt.scrollLeft-pos)>2)pos=pt.scrollLeft;  // the user moved it: carry on from there
+      if(vel>.05){pos+=vel*dt;pt.scrollLeft=pos;if(pos>=setW){pos-=setW;pt.scrollLeft=pos}}
+      else if(!still)pos=pt.scrollLeft;
+      if(!still&&!touching)wrap();
+      raf=requestAnimationFrame(tick);
+    }
+    document.addEventListener('visibilitychange',function(){if(!document.hidden)kick()});
+    kick();
   }
+  // arrows (desktop): one card per click; in the looped row, step from the matching copy so it never hits an end
+  document.querySelectorAll('[data-scroll]').forEach(function(b){b.addEventListener('click',function(){
+    var d=+b.dataset.scroll,w=stepW();
+    if(setW){if(d>0&&pt.scrollLeft+w>=setW)pt.scrollLeft-=setW;else if(d<0&&pt.scrollLeft-w<0)pt.scrollLeft+=setW}
+    vel=0;hold(4000);pt.scrollBy({left:d*w,behavior:'smooth'})})});
 })();
 
 (function(){
