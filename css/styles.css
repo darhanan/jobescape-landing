@@ -303,6 +303,9 @@ section[id]{scroll-margin-top:56px}
 .pa-c{width:46%;z-index:2;filter:drop-shadow(0 18px 22px color-mix(in srgb,var(--a) 40%,transparent))}
 .pa-l{transform:translateX(-58%) rotate(-12deg) scale(.9);filter:drop-shadow(0 12px 16px color-mix(in srgb,var(--b) 30%,transparent))}
 .pa-r{transform:translateX(58%) rotate(12deg) scale(.9);filter:drop-shadow(0 12px 16px color-mix(in srgb,var(--c) 30%,transparent))}
+/* one logo on its own (the three main programs): bigger, on a wash of its color */
+.prog-art.solo{background:radial-gradient(65% 75% at 50% 58%,color-mix(in srgb,var(--a) 28%,transparent),transparent 72%),var(--sunk)}
+.prog-art.solo .pa-c{width:50%}
 /* the active card opens its fan a moment after it arrives; side cards keep it closed */
 .pc.on .pa-l{transform:translateX(-80%) rotate(-18deg) scale(.96);transition-delay:.12s}
 .pc.on .pa-r{transform:translateX(80%) rotate(18deg) scale(.96);transition-delay:.12s}

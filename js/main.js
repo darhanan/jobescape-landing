@@ -110,7 +110,8 @@ document.documentElement.classList.add('js');
   var car=document.getElementById('progCar');if(!car)return;
   var cards=[].slice.call(document.getElementById('progStage').children);
   var n=cards.length,cur=0,timer=0,INT=4500,MOVE=700,hover=false,focus=false,seen=true,prev=cards.map(function(){return null});
-  var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches,HIDE=Math.floor(n/2);
+  // with few cards all stay visible; with more, the one opposite the active card hides (that's where it wraps)
+  var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches,HIDE=n<6?Infinity:Math.floor(n/2);
   function off(k){var o=k-cur;if(o>n/2)o-=n;if(o<-n/2)o+=n;return o}
   function place(c,x,op){c.style.setProperty('--x',x);c.style.setProperty('--op',op)}
   function snap(c,fn){c.classList.add('no-tr');fn();void c.offsetWidth;c.classList.remove('no-tr')}
@@ -119,7 +120,7 @@ document.documentElement.classList.add('js');
       c.style.zIndex=10-a;c.classList.toggle('on',o===0);
       c.setAttribute('aria-hidden',a>=HIDE?'true':'false');c.querySelector('a').tabIndex=a>=HIDE?-1:0;
       if(first||p===null||midWrap){snap(c,function(){place(c,o,op)});c.classList.toggle('far',a>=HIDE)}
-      else if(Math.abs(o-p)>=HIDE){
+      else if(Math.abs(o-p)>1){
         // wrapped round: slide out further the way it was going while fading, then jump to the other end unseen
         place(c,p+(p<0?-1:1),0);
         c._t=setTimeout(function(){c._t=0;snap(c,function(){place(c,o,0)});c.classList.toggle('far',a>=HIDE);
