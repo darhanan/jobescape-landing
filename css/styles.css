@@ -224,8 +224,10 @@ section[id]{scroll-margin-top:56px}
 .eco-video.paused .vid-pp .i+.i{display:block}
 .eco-list{position:relative;display:flex;gap:8px;list-style:none;margin:14px calc(-1*var(--gx)) 0;padding:0 var(--gx);overflow-x:auto;scrollbar-width:none}
 .eco-list::-webkit-scrollbar{display:none}
-.eco-list li{flex:none}
-.eco-list button{position:relative;overflow:hidden;height:44px;padding:0 16px;border-radius:var(--r-s);background:var(--sunk);font-size:15px;font-weight:500;color:var(--fg-2);transition:color .2s,background .2s;isolation:isolate}
+/* phone: the tabs fill the row (each grows from its own width), so no gap is left on the right;
+   on a very narrow screen they keep their width and the row scrolls */
+.eco-list li{flex:1 1 auto}
+.eco-list button{position:relative;overflow:hidden;width:100%;height:44px;padding:0 12px;white-space:nowrap;border-radius:var(--r-s);background:var(--sunk);font-size:15px;font-weight:500;color:var(--fg-2);transition:color .2s,background .2s;isolation:isolate}
 .eco-list button .l,.eco-list button>.i{display:none}
 .eco-list .bar{position:absolute;inset:0;z-index:-1;pointer-events:none}
 .eco-list .bar i{display:block;height:100%;background:var(--fill);transform:scaleX(var(--p,0));transform-origin:left}
