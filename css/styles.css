@@ -82,34 +82,39 @@ h1{text-wrap:balance}
 .trust b .i{width:16px;height:16px;color:var(--star)}
 .trust span{font-size:14px;color:var(--fg-2);line-height:1.3}
 
-/* carousel: only the 3D logo tiles. All share one grid cell; main.js sets --x (offset in tile widths),
-   --sc and --op from each tile's distance to the active one: the active tile is big, two on each side shrink and fade */
-.hc{position:relative;margin:0 calc(-1*var(--gx));flex:1;display:flex;flex-direction:column;justify-content:center;min-height:260px}
-.hc-stage{display:grid;justify-items:center;align-items:center;padding:72px 0;margin:-44px 0 -36px;touch-action:pan-y;user-select:none}
-/* one even ease-in-out for the whole turn; transform and opacity only, on their own layer */
-.hc-card{--hc-ease:cubic-bezier(.65,0,.35,1);grid-area:1/1;width:clamp(160px,48vw,210px);transform:translateX(calc(var(--x,0)*100%)) scale(var(--sc,1));opacity:var(--op,1);transition:transform .8s var(--hc-ease),opacity .8s var(--hc-ease);will-change:transform,opacity}
-.hc-card.no-tr,.hc-stage.flow .hc-card{transition:none}
-.hc-stage.flow .hc-card{cursor:default}
-/* every logo has its own glow in its own color (--t), behind the tile; it moves, scales and fades with the logo */
-.hc-card{position:relative}
-.hc-card::before{content:"";position:absolute;inset:-34%;z-index:-1;border-radius:50%;pointer-events:none;
-  background:radial-gradient(closest-side,color-mix(in srgb,var(--t) 46%,transparent),color-mix(in srgb,var(--t) 16%,transparent) 55%,transparent)}
-/* generated 3D logos (transparent WebP, 560px = 2x the largest size); a soft shadow in the logo's own color */
-.tile{display:block;width:100%;height:auto;-webkit-user-drag:none;filter:drop-shadow(0 22px 26px color-mix(in srgb,var(--t) 38%,transparent))}
-/* the active tile floats gently */
-/* every logo floats all the time, out of phase, so nothing snaps when the active one changes */
+/* illustration under the headline: Claude big on top, the two other programs below it on either side, tucked
+   under its corners, each with its name in a pill. Static 3D logos that float gently, each with a glow in its color (--t). */
+.hx{position:relative;width:min(100%,380px);margin:auto;display:grid;grid-template-columns:1fr 1fr;padding:28px 0 8px}
+.hx-main{grid-column:1/-1;justify-self:center;width:54%;position:relative;z-index:2}
+.hx-side{position:relative;z-index:1;margin:-13% 0 0;display:flex;flex-direction:column;align-items:center;gap:14px}
+.hx-logo{position:relative;display:block;width:100%}
+.hx-side .hx-logo{width:72%}
+.hx-logo::before{content:"";position:absolute;inset:-30%;z-index:-1;border-radius:50%;pointer-events:none;
+  background:radial-gradient(closest-side,color-mix(in srgb,var(--t) 40%,transparent),color-mix(in srgb,var(--t) 12%,transparent) 55%,transparent)}
+/* generated 3D logos (transparent WebP, 560px); a soft shadow in the logo's own color */
+.tile{display:block;width:100%;height:auto;-webkit-user-drag:none;user-select:none;filter:drop-shadow(0 22px 26px color-mix(in srgb,var(--t) 38%,transparent))}
+.hx-l .tile{rotate:-10deg}
+.hx-r .tile{rotate:10deg}
+/* the program name: a white pill with a dot in the logo's color */
+.hx-cap{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 14px;border-radius:var(--r-full);background:var(--surface);
+  border:1px solid var(--line);box-shadow:var(--sh-card);font-size:15px;font-weight:600;letter-spacing:-.01em;color:var(--fg);white-space:nowrap}
+.hx-cap::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--t)}
 @media (prefers-reduced-motion:no-preference){
+  /* in: Claude grows in first, then the two others slide out from under it; afterwards all three float, out of phase */
+  .hx-main{animation:hx-in .8s var(--ease) .1s backwards}
+  .hx-l{animation:hx-l .8s var(--ease) .32s backwards}
+  .hx-r{animation:hx-r .8s var(--ease) .4s backwards}
   .tile{animation:bob 5s ease-in-out infinite}
-  .hc-card:nth-child(2) .tile{animation-delay:-.8s}.hc-card:nth-child(3) .tile{animation-delay:-1.7s}
-  .hc-card:nth-child(4) .tile{animation-delay:-2.5s}.hc-card:nth-child(5) .tile{animation-delay:-3.4s}.hc-card:nth-child(6) .tile{animation-delay:-4.2s}
+  .hx-l .tile{animation-delay:-1.7s}
+  .hx-r .tile{animation-delay:-3.4s}
 }
+@keyframes hx-in{from{opacity:0;scale:.82}}
+@keyframes hx-l{from{opacity:0;translate:28% -18%;scale:.85}}
+@keyframes hx-r{from{opacity:0;translate:-28% -18%;scale:.85}}
 @keyframes bob{50%{transform:translateY(-8px)}}
 .t-claude{--t:#E5683A}
-.t-chatgpt{--t:#12A37D}
 .t-excel{--t:#1FA463}
-.t-gemini{--t:#5D6BF5}
 .t-seedance{--t:#3F82F2}
-.t-auto{--t:#F2862E}
 .phone{position:relative;width:268px;margin:0 auto;border-radius:44px;padding:9px;background:var(--device);box-shadow:var(--sh-device);z-index:1}
 .phone .scr{border-radius:36px;overflow:hidden;aspect-ratio:390/844;background:var(--surface);display:flex;flex-direction:column}
 .phone .island{position:absolute;top:19px;left:50%;transform:translateX(-50%);width:84px;height:24px;border-radius:14px;background:var(--device);z-index:2}
@@ -189,9 +194,8 @@ h1{text-wrap:balance}
   .hero .cta-block{display:flex}
   .cta-block .btn{width:auto;min-width:240px}
   .trust{width:auto}
-  .hc{margin:0 calc(-1*var(--gx));flex:none;min-height:0}
-  .hc-card{width:clamp(180px,min(15vw,26vh),260px)}
-  .hc-stage{padding:88px 0;margin:-48px 0 -56px}
+  .hx{width:clamp(340px,min(32vw,50vh),500px);margin:8px auto 0;padding-top:20px}
+  .hx-cap{height:40px;padding:0 16px;font-size:16px}
 
 }
 
