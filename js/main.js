@@ -110,10 +110,15 @@ document.documentElement.classList.add('js');
   var n=cards.length,cur=0,timer=0,INT=4500,MOVE=700,hover=false,focus=false,seen=true,prev=cards.map(function(){return null});
   // with few cards all stay visible; with more, the one opposite the active card hides (that's where it wraps)
   var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches,HIDE=n<6?Infinity:Math.floor(n/2);
+  // 768+: no carousel, the cards stand in one row (CSS); every card is active and nothing turns by itself
+  var desk=matchMedia('(min-width:768px)');
   function off(k){var o=k-cur;if(o>n/2)o-=n;if(o<-n/2)o+=n;return o}
   function place(c,x,op){c.style.setProperty('--x',x);c.style.setProperty('--op',op)}
   function snap(c,fn){c.classList.add('no-tr');fn();void c.offsetWidth;c.classList.remove('no-tr')}
-  function render(first){cards.forEach(function(c,k){var o=off(k),a=Math.abs(o),p=prev[k],op=a>=HIDE?0:1;
+  function render(first){
+    if(desk.matches){cards.forEach(function(c,k){clearTimeout(c._t);c._t=0;c.classList.add('on');c.classList.remove('far');
+      c.setAttribute('aria-hidden','false');c.querySelector('a').tabIndex=0;prev[k]=null});return}
+    cards.forEach(function(c,k){var o=off(k),a=Math.abs(o),p=prev[k],op=a>=HIDE?0:1;
       var midWrap=!!c._t;clearTimeout(c._t);c._t=0;
       c.style.zIndex=10-a;c.classList.toggle('on',o===0);
       c.setAttribute('aria-hidden',a>=HIDE?'true':'false');c.querySelector('a').tabIndex=a>=HIDE?-1:0;
@@ -126,13 +131,13 @@ document.documentElement.classList.add('js');
       }else{c.classList.remove('far');place(c,o,op);if(a>=HIDE)c._t=setTimeout(function(){c._t=0;c.classList.add('far')},MOVE)}
       prev[k]=o})}
   function go(k){cur=((k%n)+n)%n;render();schedule()}
-  function schedule(){clearTimeout(timer);if(reduce||hover||focus||!seen||document.hidden)return;timer=setTimeout(function(){go(cur+1)},INT)}
+  function schedule(){clearTimeout(timer);if(desk.matches||reduce||hover||focus||!seen||document.hidden)return;timer=setTimeout(function(){go(cur+1)},INT)}
   document.querySelectorAll('[data-pc]').forEach(function(b){b.addEventListener('click',function(){go(cur+(+b.dataset.pc))})});
   var swiped=false;
   cards.forEach(function(c,k){
-    c.addEventListener('click',function(e){if(swiped){swiped=false;e.preventDefault();return}if(k!==cur){e.preventDefault();go(k)}});
+    c.addEventListener('click',function(e){if(desk.matches)return;if(swiped){swiped=false;e.preventDefault();return}if(k!==cur){e.preventDefault();go(k)}});
     // only keyboard focus moves the row: a mouse click on a side card's button must not count as focus first
-    c.addEventListener('focusin',function(e){if(k!==cur&&e.target.matches(':focus-visible'))go(k)})});
+    c.addEventListener('focusin',function(e){if(!desk.matches&&k!==cur&&e.target.matches(':focus-visible'))go(k)})});
   car.addEventListener('pointerenter',function(e){if(e.pointerType!=='mouse')return;hover=true;clearTimeout(timer)});
   car.addEventListener('pointerleave',function(e){if(e.pointerType!=='mouse')return;hover=false;schedule()});
   car.addEventListener('focusin',function(e){if(!e.target.matches(':focus-visible'))return;focus=true;clearTimeout(timer)});
@@ -141,9 +146,10 @@ document.documentElement.classList.add('js');
   var x0=null,y0=0;
   car.addEventListener('pointerdown',function(e){x0=e.clientX;y0=e.clientY;swiped=false},{passive:true});
   car.addEventListener('pointerup',function(e){if(x0===null)return;var dx=e.clientX-x0,dy=e.clientY-y0;x0=null;
-    if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)){swiped=true;go(cur+(dx<0?1:-1))}},{passive:true});
+    if(!desk.matches&&Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)){swiped=true;go(cur+(dx<0?1:-1))}},{passive:true});
   car.addEventListener('pointercancel',function(){x0=null});
   if('IntersectionObserver' in window)new IntersectionObserver(function(e){seen=e[0].isIntersecting;schedule()},{threshold:.3}).observe(car);
+  desk.addEventListener('change',function(){render(true);schedule()});
   render(true);schedule();
 })();
 
