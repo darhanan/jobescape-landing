@@ -57,12 +57,12 @@ Jobescape</a>
       <li><b>250K+</b><span>learners</span></li>
     </ul>
 
-    <!-- the three programs as a fan of cards; each opens the quiz with that program picked.
-         .hf-art is a placeholder: swap it for <img class="hf-art" src="…" alt=""> -->
-    <ul class="hf" aria-label="Programs">
-      <li><a class="hf-card t-excel" href="quiz.html?program=microsoft-365"><b class="hf-t">Microsoft&nbsp;365</b><span class="hf-d">Excel, Word, and PowerPoint with&nbsp;AI</span><span class="hf-art" aria-hidden="true">Illustration</span></a></li>
-      <li><a class="hf-card t-claude" href="quiz.html?program=claude"><b class="hf-t">Master Claude</b><span class="hf-d">Emails, research, and everyday&nbsp;work</span><span class="hf-art" aria-hidden="true">Illustration</span></a></li>
-      <li><a class="hf-card t-seedance" href="quiz.html?program=video"><b class="hf-t">Video filmmaking</b><span class="hf-d">Short videos with AI, idea to final&nbsp;cut</span><span class="hf-art" aria-hidden="true">Illustration</span></a></li>
+    <!-- the three programs as a fan of cards (the card art carries its own title and line); each opens the quiz
+         with that program picked. data-slot (l / c / r) places a card; main.js moves them around -->
+    <ul class="hf" id="heroFan" aria-label="Programs">
+      <li data-slot="l"><a class="hf-card" href="quiz.html?program=microsoft-365"><img src="images/hero-card-microsoft-365.webp" alt="Microsoft 365: master Excel, Word, and PowerPoint with AI" width="1040" height="1061" decoding="async"></a></li>
+      <li data-slot="c"><a class="hf-card" href="quiz.html?program=claude"><img src="images/hero-card-claude.webp" alt="Claude: use Claude for emails, research, and everyday work" width="1040" height="1061" decoding="async" fetchpriority="high"></a></li>
+      <li data-slot="r"><a class="hf-card" href="quiz.html?program=video"><img src="images/hero-card-video-filmmaking.webp" alt="Video filmmaking: create short videos with AI, from idea to final cut" width="1040" height="1061" decoding="async"></a></li>
     </ul>
   </div>
 </main>

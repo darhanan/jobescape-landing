@@ -240,3 +240,38 @@ document.documentElement.classList.add('js');
   if('IntersectionObserver' in window)new IntersectionObserver(function(e){visible=e[0].isIntersecting;visible?start():stop()}).observe(box);
   else start();
 })();
+
+(function(){
+  // hero: the fan of three program cards. Slots l / c / r (data-slot, placed by CSS). The pointer on a side card
+  // brings it to the middle (it swaps with the middle one); a tap or keyboard focus on a side card does the same
+  // instead of following the link. Every 5s the fan turns by itself: the right card comes to the middle, the
+  // middle one moves left and the left one goes round behind to the right. Not while the pointer or focus is on
+  // the fan, not while the hero is off screen, never with reduced motion.
+  var fan=document.getElementById('heroFan');if(!fan)return;
+  var items=[].slice.call(fan.children),INT=5000,timer=0,hover=false,focus=false,seen=true,blocked=null;
+  var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var pos={};items.forEach(function(li){pos[li.dataset.slot]=li});
+  function apply(next){items.forEach(function(li){li.classList.remove('back')});
+    ['l','c','r'].forEach(function(s){var li=next[s],was=li.dataset.slot;
+      if((was==='l'&&s==='r')||(was==='r'&&s==='l'))li.classList.add('back');
+      li.dataset.slot=s});
+    pos=next}
+  function toCenter(li){var s=li.dataset.slot;if(s==='c')return;
+    var next={l:pos.l,c:li,r:pos.r};next[s]=pos.c;apply(next);
+    // the old middle card now sits under the pointer: it must not jump straight back
+    blocked=pos[s];schedule()}
+  function turn(){apply({l:pos.c,c:pos.r,r:pos.l});schedule()}
+  function schedule(){clearTimeout(timer);if(reduce||hover||focus||!seen||document.hidden)return;timer=setTimeout(turn,INT)}
+  items.forEach(function(li){var a=li.querySelector('a');
+    li.addEventListener('pointerenter',function(e){if(e.pointerType!=='mouse'||li===blocked)return;toCenter(li)});
+    li.addEventListener('pointerleave',function(){if(li===blocked)blocked=null});
+    a.addEventListener('click',function(e){if(li.dataset.slot!=='c'){e.preventDefault();toCenter(li)}});
+    a.addEventListener('focus',function(){if(a.matches(':focus-visible'))toCenter(li)})});
+  fan.addEventListener('pointerenter',function(e){if(e.pointerType!=='mouse')return;hover=true;clearTimeout(timer)});
+  fan.addEventListener('pointerleave',function(e){if(e.pointerType!=='mouse')return;hover=false;blocked=null;schedule()});
+  fan.addEventListener('focusin',function(){focus=true;clearTimeout(timer)});
+  fan.addEventListener('focusout',function(e){if(!fan.contains(e.relatedTarget)){focus=false;schedule()}});
+  document.addEventListener('visibilitychange',schedule);
+  if('IntersectionObserver' in window)new IntersectionObserver(function(e){seen=e[0].isIntersecting;schedule()},{threshold:.2}).observe(fan);
+  schedule();
+})();
