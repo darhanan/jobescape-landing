@@ -186,7 +186,7 @@ document.documentElement.classList.add('js');
   var box=cv.parentNode,copy=box.querySelector('.fi-copy'),ctx=cv.getContext('2d');
   var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
   var RAMP=' .:-=+*#',CW=8,CH=13,BLUE='4,133,247';
-  var dpr=1,W=0,H=0,cols=0,rows=0,spr=[],cx=0,cy=0,rx=1,ry=1,fall=1.1,raf=0,last=0,visible=false;
+  var dpr=1,W=0,H=0,cols=0,rows=0,spr=[],cx=0,cy=0,rx=1,ry=1,fall=1.1,gain=1,bias=.2,fade=64,raf=0,last=0,visible=false;
 
   var P=new Uint8Array(512);
   (function(){var p=[],i,j,k,s=7;for(i=0;i<256;i++)p[i]=i;
@@ -208,19 +208,21 @@ document.documentElement.classList.add('js');
     cols=Math.ceil(W/CW);rows=Math.ceil(H/CH);
     var b=box.getBoundingClientRect(),r=copy.getBoundingClientRect();
     cx=r.left-b.left+r.width/2;cy=r.top-b.top+r.height/2;
-    // phone: the copy spans the width, so the clear zone is a flat band and the field shows above and below
-    if(W<600){rx=W*.62;ry=r.height/2+26;fall=.7}else{rx=Math.min(r.width,560)/2+70;ry=r.height/2+56;fall=1.1}
+    // phone: the copy spans the width, so the clear zone is a tight band around it; the field reaches full
+    // strength quickly and runs denser (gain/bias), with a shorter fade at the edges, so it reads on a small screen
+    if(W<600){rx=W*.46;ry=r.height/2+14;fall=.4;gain=1.35;bias=.08;fade=28}
+    else{rx=Math.min(r.width,560)/2+70;ry=r.height/2+56;fall=1.1;gain=1;bias=.2;fade=64}
     sprites()}
   function draw(s){var T=s*.55,x,y,px,py,dx,dy,d,m,e,n,l,v,k=RAMP.length-1;
     ctx.clearRect(0,0,W,H);
     for(y=0;y<rows;y++){py=y*CH;dy=(py+CH/2-cy)/ry;
       for(x=0;x<cols;x++){px=x*CW;dx=(px+CW/2-cx)/rx;d=Math.sqrt(dx*dx+dy*dy);
         m=(d-1)/fall;if(m<=0)continue;if(m>1)m=1;
-        // fade out over the top and bottom 64px so the field never ends in a hard edge
-        v=Math.min(py+CH/2,H-py-CH/2)/64;if(v<1){if(v<=0)continue;m*=v}
-        e=W<600?.6:Math.abs(px-W/2)/(W/2);
+        // fade out over the top and bottom edge so the field never ends in a hard line
+        v=Math.min(py+CH/2,H-py-CH/2)/fade;if(v<1){if(v<=0)continue;m*=v}
+        e=W<600?.85:Math.abs(px-W/2)/(W/2);
         n=vn(x*.045+T*.32,y*.13-T*.1)*.68+vn(x*.12-T*.45,y*.3+T*.16)*.32;
-        l=(n*m*(.7+.5*e*e)-.2)/.62;if(l<=0)continue;
+        l=(n*m*(.7+.5*e*e)*gain-bias)/.62;if(l<=0)continue;
         l=Math.min(k,1+Math.floor(l*k));ctx.drawImage(spr[l],px,py,CW,CH)}}}
   function loop(now){raf=requestAnimationFrame(loop);if(now-last<42)return;last=now;draw(now/1000)}
   function start(){if(!raf&&!reduce)raf=requestAnimationFrame(loop)}
