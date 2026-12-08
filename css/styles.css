@@ -82,35 +82,25 @@ h1{text-wrap:balance}
 .trust b .i{width:16px;height:16px;color:var(--star)}
 .trust span{font-size:14px;color:var(--fg-2);line-height:1.3}
 
-/* illustration under the headline: Claude big on top, the two other programs below it on either side, tucked
-   under its corners, each with its name in a pill. Static 3D logos that float gently, each with a glow in its color (--t). */
-.hx{position:relative;width:min(100%,380px);margin:auto;display:grid;grid-template-columns:1fr 1fr;padding:28px 0 8px}
-.hx-main{grid-column:1/-1;justify-self:center;width:54%;position:relative;z-index:2}
-.hx-side{position:relative;z-index:1;margin:-13% 0 0;display:flex;flex-direction:column;align-items:center;gap:14px}
-.hx-logo{position:relative;display:block;width:100%}
-.hx-side .hx-logo{width:72%}
-.hx-logo::before{content:"";position:absolute;inset:-30%;z-index:-1;border-radius:50%;pointer-events:none;
-  background:radial-gradient(closest-side,color-mix(in srgb,var(--t) 40%,transparent),color-mix(in srgb,var(--t) 12%,transparent) 55%,transparent)}
-/* generated 3D logos (transparent WebP, 560px); a soft shadow in the logo's own color */
-.tile{display:block;width:100%;height:auto;-webkit-user-drag:none;user-select:none;filter:drop-shadow(0 22px 26px color-mix(in srgb,var(--t) 38%,transparent))}
-.hx-l .tile{rotate:-10deg}
-.hx-r .tile{rotate:10deg}
-/* the program name: a white pill with a dot in the logo's color */
-.hx-cap{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 14px;border-radius:var(--r-full);background:var(--surface);
-  border:1px solid var(--line);box-shadow:var(--sh-card);font-size:15px;font-weight:600;letter-spacing:-.01em;color:var(--fg);white-space:nowrap}
-.hx-cap::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--t)}
+/* the three programs, right in the hero: equal cards (logo on a wash of its own color --t, name, on desktop a
+   line about it). Same card language as the quiz options and the Programs section. Each opens the quiz with
+   that program picked. Phone: three compact tiles in a row; 768+: three wider cards. */
+.hp{list-style:none;margin:auto 0;padding:12px 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%}
+.hp-card{position:relative;height:100%;display:flex;flex-direction:column;padding:6px;border-radius:20px;background:var(--surface);border:1px solid var(--line);
+  box-shadow:var(--sh-card);text-align:center;transition:transform .35s var(--ease),box-shadow .35s var(--ease),border-color .2s}
+.hp-art{position:relative;aspect-ratio:1;border-radius:14px;overflow:hidden;display:flex;align-items:center;justify-content:center;
+  background:radial-gradient(70% 70% at 50% 60%,color-mix(in srgb,var(--t) 28%,transparent),transparent 72%),var(--sunk)}
+.hp-art img{width:70%;height:auto;-webkit-user-drag:none;user-select:none;filter:drop-shadow(0 10px 14px color-mix(in srgb,var(--t) 40%,transparent));transition:scale .5s var(--ease)}
+.hp-txt{flex:1;display:flex;flex-direction:column;justify-content:center;gap:6px;padding:10px 2px 8px}
+.hp-t{font-size:14px;line-height:1.2;font-weight:600;letter-spacing:-.01em;text-wrap:balance}
+.hp-d,.hp-go{display:none}
+.hp-card:active{transform:scale(.97)}
 @media (prefers-reduced-motion:no-preference){
-  /* in: Claude grows in first, then the two others slide out from under it; afterwards all three float, out of phase */
-  .hx-main{animation:hx-in .8s var(--ease) .1s backwards}
-  .hx-l{animation:hx-l .8s var(--ease) .32s backwards}
-  .hx-r{animation:hx-r .8s var(--ease) .4s backwards}
-  .tile{animation:bob 5s ease-in-out infinite}
-  .hx-l .tile{animation-delay:-1.7s}
-  .hx-r .tile{animation-delay:-3.4s}
+  .hp li{animation:rise .6s var(--ease) backwards}
+  .hp li:nth-child(1){animation-delay:.2s}.hp li:nth-child(2){animation-delay:.28s}.hp li:nth-child(3){animation-delay:.36s}
+  .hp-art img{animation:bob 5s ease-in-out infinite}
+  .hp li:nth-child(2) img{animation-delay:-1.7s}.hp li:nth-child(3) img{animation-delay:-3.4s}
 }
-@keyframes hx-in{from{opacity:0;scale:.82}}
-@keyframes hx-l{from{opacity:0;translate:28% -18%;scale:.85}}
-@keyframes hx-r{from{opacity:0;translate:-28% -18%;scale:.85}}
 @keyframes bob{50%{transform:translateY(-8px)}}
 .t-claude{--t:#E5683A}
 .t-excel{--t:#1FA463}
@@ -190,12 +180,23 @@ h1{text-wrap:balance}
   .hero>.hero-grid{gap:8px}
   .copy{gap:20px;padding-top:0}
   .copy h1{max-width:20ch}
+  .sub{max-width:none}
   .cta-block{width:auto;align-items:center}
   .hero .cta-block{display:flex}
   .cta-block .btn{width:auto;min-width:240px}
   .trust{width:auto}
-  .hx{width:clamp(340px,min(32vw,50vh),500px);margin:8px auto 0;padding-top:20px}
-  .hx-cap{height:40px;padding:0 16px;font-size:16px}
+  .hp{width:min(100%,960px);margin:32px auto 24px;padding:0;gap:16px}
+  .hp-card{padding:10px;border-radius:24px}
+  .hp-art{aspect-ratio:16/10;border-radius:var(--r-m)}
+  .hp-art img{width:clamp(96px,38%,132px)}
+  .hp-txt{padding:18px 12px 8px;gap:6px}
+  .hp-t{font-size:21px;letter-spacing:-.015em}
+  .hp-d{display:block;font-size:16px;line-height:1.45;color:var(--fg-3);text-wrap:balance}
+  .hp-go{display:inline-flex;align-items:center;justify-content:center;gap:6px;margin:6px 0 10px;font-size:16px;font-weight:600;color:var(--accent-ink)}
+  .hp-go .i{width:16px;height:16px;transition:transform .2s var(--ease)}
+  .hp-card:hover{transform:translateY(-4px);border-color:#D4D4D8;box-shadow:0 2px 8px rgba(0,0,0,.05),0 18px 36px -12px rgba(24,24,27,.18)}
+  .hp-card:hover .hp-art img{scale:1.08}
+  .hp-card:hover .hp-go .i{transform:translateX(3px)}
 
 }
 
