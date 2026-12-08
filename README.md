@@ -4,6 +4,7 @@
 
 ```
 index.html     разметка всех 10 секций
+quiz.html      воронка, шаг 1: выбор программы (css/quiz.css, js/quiz.js)
 css/styles.css стили (mobile-first, брейкпоинт 768px)
 js/main.js     навигация, меню, видео с главами, стрелки программ, липкая кнопка
 images/        фото и постеры видео
@@ -22,4 +23,5 @@ python3 -m http.server 8000
 ## Что осталось доделать
 
 - Подписи `P1–P10` на странице — плейсхолдеры: скрины апки, фото людей, отзывы, бейджи сторов.
-- Кнопки «Start quiz» ведут на секцию «Choose your program» (`#programs`). Когда будет квиз, замените ссылку в `index.html` (атрибут `data-cta`).
+- Кнопки «Start quiz» (атрибут `data-cta` в `index.html`) ведут на `quiz.html` — первый шаг воронки: выбор программы (Master Claude, Microsoft 365, Video filmmaking).
+- Кнопка Continue на `quiz.html` пока никуда не ведёт: когда появится следующий шаг, впишите его адрес в `data-next` у каждого варианта. Выбор сохраняется в `localStorage` (`je.program`) и передаётся как `?program=`.

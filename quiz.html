@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Choose your program · Jobescape</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="css/styles.css">
+<link rel="stylesheet" href="css/quiz.css">
+</head>
+<body class="qz-page">
+
+<!-- Funnel · step 1: pick a program. Shares the landing's tokens, nav, buttons and logo tiles (css/styles.css);
+     its own layout is in css/quiz.css, behavior in js/quiz.js -->
+<header class="nav qz-nav">
+  <div class="wrap">
+    <a class="qz-back" href="./" aria-label="Back to the home page"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 16 16"><path stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" d="M10 3.5 5.5 8l4.5 4.5"/></svg></a>
+    <a class="logo" href="./" aria-label="Jobescape home"><svg aria-hidden="true" viewBox="0 0 520 520" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M0 130C0 58.203 58.203 0 130 0H390C461.797 0 520 58.203 520 130V390C520 461.797 461.797 520 390 520H130C58.203 520 0 461.797 0 390V130Z" fill="currentColor"/>
+<path d="M250.785 79.912C238.531 81.1992 226.685 85.0476 216.014 91.2078L135.789 137.526C108.586 153.232 91.829 182.257 91.8291 213.668V245.492C91.8291 247.086 92.2503 248.653 93.0503 250.032C93.8502 251.412 95.0004 252.555 96.3844 253.348C97.7684 254.14 99.3372 254.552 100.932 254.543C102.527 254.534 104.091 254.104 105.466 253.297L196.061 200.081C196.657 199.624 197.265 199.182 197.883 198.756L223.069 184.216L223.436 184L237.995 175.598C251.597 167.745 268.354 167.745 281.955 175.598L298.694 185.261C300.068 186.055 301.627 186.472 303.214 186.472C304.8 186.472 306.359 186.054 307.733 185.261C309.107 184.468 310.248 183.327 311.041 181.953C311.835 180.578 312.252 179.02 312.252 177.433V101.34C312.252 99.7195 311.826 98.1274 311.015 96.7239C310.205 95.3204 309.04 94.1549 307.636 93.3447L303.934 91.2078C287.855 81.9252 269.25 77.9711 250.785 79.912ZM343.979 129.965V234.507C344.028 235.28 344.052 236.054 344.052 236.828V283.146C344.051 298.852 335.672 313.364 322.071 321.216L281.959 344.376C268.357 352.229 251.6 352.229 237.998 344.376L197.886 321.216C184.285 313.364 175.906 298.852 175.905 283.146V264.491C175.905 262.9 175.485 261.338 174.687 259.962C173.889 258.586 172.742 257.445 171.361 256.655C169.981 255.865 168.416 255.453 166.825 255.462C165.235 255.471 163.675 255.9 162.303 256.706L96.2811 295.489C94.9267 296.285 93.8037 297.421 93.0235 298.784C92.2432 300.147 91.8326 301.691 91.8326 303.261V306.304C91.8325 337.715 108.59 366.741 135.793 382.446L216.017 428.764C243.22 444.47 276.735 444.47 303.937 428.764L384.164 382.446C411.367 366.741 428.124 337.715 428.124 306.304V213.668C428.124 182.257 411.367 153.232 384.164 137.526L357.522 122.145C356.149 121.353 354.592 120.936 353.007 120.936C351.423 120.936 349.866 121.353 348.493 122.145C347.121 122.938 345.981 124.078 345.188 125.45C344.396 126.823 343.979 128.38 343.979 129.965Z" fill="#FAFAFA"/>
+</svg>
+Jobescape</a>
+    <span class="qz-spacer" aria-hidden="true"></span>
+  </div>
+  <!-- progress: step 1 of the funnel; set --p as the steps are added -->
+  <div class="qz-bar" aria-hidden="true" style="--p:12%"><i></i></div>
+</header>
+
+<main class="qz">
+  <form class="wrap qz-wrap" id="qzForm" novalidate>
+    <div class="qz-head">
+      <p class="kicker rise">Your plan</p>
+      <h1 class="qz-h rise" id="qz-h">Which program do you want to start&nbsp;with?</h1>
+      <p class="qz-sub rise">Pick one. The next questions will shape your plan around&nbsp;it.</p>
+    </div>
+    <fieldset class="qz-opts" aria-labelledby="qz-h">
+        <label class="qo t-claude">
+          <input class="qo-in" type="radio" name="program" value="claude" data-next="">
+          <span class="qo-art" aria-hidden="true"><img src="images/logo-claude.webp" alt="" width="560" height="560" decoding="async"></span>
+          <span class="qo-txt"><b class="qo-t">Master Claude</b><span class="qo-d">Use Claude for emails, research, and everyday&nbsp;work.</span></span>
+          <span class="qo-check" aria-hidden="true"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 16 16"><path stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="m3.5 8.5 3 3 6-7"/></svg></span>
+        </label>
+        <label class="qo t-excel">
+          <input class="qo-in" type="radio" name="program" value="microsoft-365" data-next="">
+          <span class="qo-art" aria-hidden="true"><img src="images/logo-excel.webp" alt="" width="560" height="560" decoding="async"></span>
+          <span class="qo-txt"><b class="qo-t">Microsoft 365</b><span class="qo-d">Get more done in Excel, Word, and PowerPoint with&nbsp;AI.</span></span>
+          <span class="qo-check" aria-hidden="true"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 16 16"><path stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="m3.5 8.5 3 3 6-7"/></svg></span>
+        </label>
+        <label class="qo t-seedance">
+          <input class="qo-in" type="radio" name="program" value="video" data-next="">
+          <span class="qo-art" aria-hidden="true"><img src="images/logo-seedance.webp" alt="" width="560" height="560" decoding="async"></span>
+          <span class="qo-txt"><b class="qo-t">Video filmmaking</b><span class="qo-d">Make short videos with AI, from idea to final&nbsp;cut.</span></span>
+          <span class="qo-check" aria-hidden="true"><svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 16 16"><path stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="m3.5 8.5 3 3 6-7"/></svg></span>
+        </label>
+    </fieldset>
+    <div class="qz-cta">
+      <button class="btn" type="submit" id="qzNext" disabled>Continue <svg class="i" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 16 16"><path fill="currentColor" fill-rule="evenodd" d="M1.25 8A.75.75 0 0 1 2 7.25h10.19L9.47 4.53a.75.75 0 0 1 1.06-1.06l4 4a.75.75 0 0 1 0 1.06l-4 4a.75.75 0 1 1-1.06-1.06l2.72-2.72H2A.75.75 0 0 1 1.25 8" clip-rule="evenodd"/></svg></button>
+      <p class="qz-note" id="qzNote" role="status" aria-live="polite"></p>
+    </div>
+  </form>
+</main>
+
+<script src="js/quiz.js"></script>
+</body>
+</html>
