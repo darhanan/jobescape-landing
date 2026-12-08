@@ -24,7 +24,7 @@ document.documentElement.classList.add('js');
   var reduceMq=matchMedia('(prefers-reduced-motion: reduce)');
   // pinned: CSS made the hero sticky (it doesn't with reduced motion or on very short screens)
   // read every frame, not cached: Safari can run this before the stylesheet applies
-  var pinned=false,heroH=1,lastP=-1,ticking=false,btnGone=false,atEnd=false;
+  var pinned=false,heroH=1,lastP=-1,ticking=false,atEnd=false;
 
   function update(){ticking=false;
     // read everything first, then write
@@ -34,9 +34,9 @@ document.documentElement.classList.add('js');
     nav.classList.toggle('scrolled',y>4);
     // hero → #product: progress for the blur / dim / fade in CSS
     if(p!==lastP){lastP=p;hero.style.setProperty('--hp',p.toFixed(4));hero.classList.toggle('moving',p>0);hero.classList.toggle('covered',p>=1)}
-    // sticky CTA (phone): a pinned hero never scrolls its button away, so go by how much of the hero is covered;
-    // hidden again over the final block
-    var on=(pinned?y>heroH*.6:btnGone)&&!atEnd;
+    // sticky CTA (phone): pinned to the bottom of the screen from the start (the hero has no button of its own
+    // there); hidden over the final block, which has its own
+    var on=!atEnd;
     st.classList.toggle('on',on);st.setAttribute('aria-hidden',!on);stBtn.tabIndex=on?0:-1}
   function schedule(){if(!ticking){ticking=true;requestAnimationFrame(update)}}
 
@@ -46,8 +46,6 @@ document.documentElement.classList.add('js');
   update();
 
   if('IntersectionObserver' in window){
-    // without the pinned hero (reduced motion) the CTA still follows the hero button leaving the screen
-    new IntersectionObserver(function(e){btnGone=!e[0].isIntersecting&&e[0].boundingClientRect.top<0;schedule()}).observe(document.querySelector('.copy .btn'));
     new IntersectionObserver(function(e){atEnd=e[0].isIntersecting||e[0].boundingClientRect.top<0;schedule()}).observe(document.getElementById('final'));
   }
   // Tab back into a half-covered hero: bring it into full view instead of focusing under the next block
