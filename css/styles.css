@@ -90,6 +90,8 @@ h1{text-wrap:balance}
    stand); the nav floats over it, transparent until the page scrolls. White headline and ratings; the bottom of
    the screen crops the fan of program cards. Two crops of the same sky: portrait for phones, landscape for 768+. */
 .hero .hl{color:inherit}
+/* phone: a bigger headline in the hero (desktop sets its own size at 768+) */
+.hero h1{font-size:clamp(36px,11vw,46px);line-height:1.05}
 .hero .sub{color:var(--on-dark-2)}
 .hero .trust span{color:var(--on-dark-2)}
 .hero .trust b .i{color:#FFD15C}
@@ -195,7 +197,7 @@ h1{text-wrap:balance}
   .burger{display:none}
   .nav .cta-sm{display:inline-flex}
   .sheet{display:none}
-  h1{font-size:64px;line-height:1.04}
+  h1,.hero h1{font-size:64px;line-height:1.04}
   .sub{font-size:21px;max-width:34ch;text-wrap:pretty}
   .trust b{font-size:22px}
   .trust span{font-size:15px}
