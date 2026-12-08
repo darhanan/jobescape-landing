@@ -62,7 +62,8 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 /* ---------- hero: copy + one-card-at-a-time tool carousel ---------- */
 .sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 /* phone: exactly one screen tall; the copy sits on top, the logo carousel fills the free space under it */
-.hero{position:relative;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;padding:calc(56px + 8px) 0 calc(84px + env(safe-area-inset-bottom,0px));overflow:hidden;background:var(--page)}
+.hero{position:relative;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;padding:calc(56px + 12px) 0 0;overflow:hidden;color:var(--on-dark);
+  background:#0A8AF0 url("../images/hero-sky-mobile.jpg") center bottom/cover no-repeat}
 .hero>.wrap{flex:1;display:flex;flex-direction:column;width:100%}
 .hero-grid{position:relative;z-index:1;flex:1;display:flex;flex-direction:column;gap:16px}
 /* copy centred at every width: headline, line under it, ratings */
@@ -82,12 +83,9 @@ h1{text-wrap:balance}
 .trust b .i{width:16px;height:16px;color:var(--star)}
 .trust span{font-size:14px;color:var(--fg-2);line-height:1.3}
 
-/* hero panel: a rounded card with the sky photo (clouds at the bottom, where the program cards stand), holding
-   the white headline, the ratings and the fan of program cards that the panel crops.
-   Two crops of the same sky: portrait for phones, landscape for 768+. */
-/* .hero>.hero-grid: the same element is .hero>.wrap, whose width/padding this overrides */
-.hero>.hero-grid{width:auto;margin:0 8px;padding:28px 12px 0;border-radius:28px;overflow:hidden;color:var(--on-dark);isolation:isolate;
-  background:#0A8AF0 url("../images/hero-sky-mobile.jpg") center bottom/cover no-repeat}
+/* hero: the sky photo fills the whole first screen, edge to edge (clouds at the bottom, where the program cards
+   stand); the nav floats over it, transparent until the page scrolls. White headline and ratings; the bottom of
+   the screen crops the fan of program cards. Two crops of the same sky: portrait for phones, landscape for 768+. */
 .hero .hl{color:rgba(255,255,255,.72)}
 .hero .sub{color:var(--on-dark-2)}
 .hero .trust span{color:var(--on-dark-2)}
@@ -98,7 +96,7 @@ h1{text-wrap:balance}
 /* the three programs as a fan of cards (same on phone and desktop, only the sizes change): all three share one
    anchor (top centre of .hf) and the panel crops their lower part. --dx/--dy/--r place the two side cards;
    the middle one stands straight, in front. --cw is the card width. */
-.hf{--cw:min(44vw,210px);position:relative;flex:1;min-height:calc(var(--cw)*1.05);margin:16px -12px 0;padding:0;list-style:none}
+.hf{--cw:min(44vw,210px);position:relative;flex:1;min-height:calc(var(--cw)*1.05);margin:16px calc(-1*var(--gx)) 0;padding:0;list-style:none}
 .hf li{position:absolute;top:0;bottom:-48px;left:50%;width:var(--cw);margin-left:calc(var(--cw)/-2);z-index:1;
   transform:translate(var(--dx,0),var(--dy,0)) rotate(var(--r,0deg));transform-origin:50% 100%}
 .hf li:nth-child(1){--dx:calc(var(--cw)*-.62);--dy:26px;--r:-10deg}
@@ -130,7 +128,12 @@ h1{text-wrap:balance}
 
 
 /* nav floats over the hero */
-.vc .nav{position:fixed;left:0;right:0}
+.vc .nav{position:fixed;left:0;right:0;transition:border-color .2s,background-color .25s,-webkit-backdrop-filter .25s,backdrop-filter .25s}
+/* over the sky (top of the page, menu closed) the nav is see-through with white text; it turns white on scroll */
+.vc .nav:not(.scrolled):not(:has(.burger[aria-expanded="true"])){background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none;color:var(--on-dark)}
+.vc .nav:not(.scrolled):not(:has(.burger[aria-expanded="true"])) :is(.links a,.login){color:var(--on-dark)}
+.vc .nav:not(.scrolled):not(:has(.burger[aria-expanded="true"])) :is(.links a,.login,.burger):hover{background:rgba(255,255,255,.16)}
+.vc .nav:not(.scrolled):not(:has(.burger[aria-expanded="true"])) .cta-sm{background:var(--surface);color:var(--accent-ink)}
 
 /* skeleton app screens: stand-ins until real screenshots (P1-P3) */
 .sk{flex:1;display:flex;flex-direction:column;gap:9px;padding:36px 13px 13px;background:var(--surface);text-align:left}
@@ -194,8 +197,8 @@ h1{text-wrap:balance}
   .trust span{font-size:15px}
   .trust{gap:48px}
   /* desktop: one screen; the copy centred on top, the logo carousel runs edge to edge under it */
-  .hero{justify-content:center;padding:calc(72px + 12px) 0 24px}
-  .hero>.wrap{flex:0 1 auto}
+  .hero{justify-content:flex-start;padding:calc(72px + 56px) 0 0;background-image:url("../images/hero-sky-desktop.jpg")}
+  .hero>.wrap{flex:1}
   .hero>.hero-grid{gap:20px}
   .copy{gap:20px;padding-top:0}
   .copy h1{max-width:20ch}
@@ -204,9 +207,7 @@ h1{text-wrap:balance}
   .hero .cta-block{display:flex}
   .cta-block .btn{width:auto;min-width:240px}
   .trust{width:auto}
-  .hero>.hero-grid{margin:0 16px;padding:64px 32px 0;border-radius:36px}
-  .hero>.hero-grid{background-image:url("../images/hero-sky-desktop.jpg")}
-  .hf{--cw:clamp(250px,22vw,330px);flex:none;height:calc(var(--cw)*1.02);min-height:0;margin:44px -32px 0}
+  .hf{--cw:clamp(250px,22vw,330px);flex:1;min-height:calc(var(--cw)*.9);margin:40px calc(-1*var(--gx)) 0}
   .hf li{bottom:-72px}
   .hf li:nth-child(1){--dx:calc(var(--cw)*-.82);--dy:48px}
   .hf li:nth-child(3){--dx:calc(var(--cw)*.82);--dy:48px}
