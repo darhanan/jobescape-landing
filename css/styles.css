@@ -85,7 +85,7 @@ h1{text-wrap:balance}
 /* hero panel: a rounded sky-blue field (the brand blue fading to a pale sky with soft clouds) holding the
    white headline, the ratings and, at the bottom, a fan of three program cards that the panel crops. */
 /* .hero>.hero-grid: the same element is .hero>.wrap, whose width/padding this overrides */
-.hero>.hero-grid{width:auto;margin:0 8px;padding:28px 16px 0;border-radius:28px;overflow:hidden;color:var(--on-dark);isolation:isolate;
+.hero>.hero-grid{width:auto;margin:0 8px;padding:28px 12px 0;border-radius:28px;overflow:hidden;color:var(--on-dark);isolation:isolate;
   background:
     radial-gradient(60% 26% at 14% 96%,rgba(255,255,255,.75),transparent 70%),
     radial-gradient(55% 22% at 88% 90%,rgba(255,255,255,.6),transparent 70%),
@@ -98,28 +98,26 @@ h1{text-wrap:balance}
 /* on the blue field the primary button turns white */
 .hero .btn{background:var(--surface);color:var(--accent-ink)}
 .hero .btn:hover,.hero .btn:active{background:#EAF4FF}
-/* the fan: three cards share one anchor (top centre of .hf). --dx/--dy/--r place the two side cards;
-   the middle one stands straight, in front. --cw is the card width. */
-.hf{--cw:min(50vw,220px);position:relative;flex:1;min-height:calc(var(--cw)*1.12);margin:20px -16px 0;list-style:none;padding:0}
-.hf li{position:absolute;top:0;bottom:-72px;left:50%;width:var(--cw);margin-left:calc(var(--cw)/-2);z-index:1;
-  transform:translate(var(--dx,0),var(--dy,0)) rotate(var(--r,0deg));transform-origin:50% 100%}
-.hf li:nth-child(1){--dx:calc(var(--cw)*-.6);--dy:34px;--r:-11deg}
-.hf li:nth-child(2){z-index:2}
-.hf li:nth-child(3){--dx:calc(var(--cw)*.6);--dy:34px;--r:11deg}
-.hf-card{display:flex;flex-direction:column;aspect-ratio:3/4.1;min-height:100%;padding:14px 12px 12px;border-radius:24px;background:var(--surface);color:var(--fg);text-align:left;
-  box-shadow:0 1px 0 rgba(255,255,255,.6) inset,0 28px 48px -18px rgba(2,52,110,.5),0 4px 12px rgba(2,52,110,.12);
-  transition:translate .45s var(--ease),box-shadow .45s var(--ease)}
-.hf-t{display:block;font-size:16px;line-height:1.2;font-weight:600;letter-spacing:-.015em}
-.hf-d{display:block;margin-top:4px;font-size:12.5px;line-height:1.35;color:var(--fg-3)}
+/* the three programs. Phone: a list of rows (illustration thumb · name and line · chevron), like the quiz
+   options, Claude first. 768+: a fan of cards cropped by the panel (see the desktop block). */
+.hf{list-style:none;margin:auto 0 0;padding:8px 0 16px;display:flex;flex-direction:column;gap:10px}
+.hf li:nth-child(2){order:-1}
+.hf-card{display:grid;grid-template-columns:76px minmax(0,1fr) 20px;grid-template-areas:"art t go" "art d go";align-items:center;column-gap:14px;
+  padding:8px 14px 8px 8px;border-radius:20px;background:var(--surface);color:var(--fg);text-align:left;
+  box-shadow:0 1px 0 rgba(255,255,255,.6) inset,0 16px 28px -16px rgba(2,52,110,.45),0 2px 6px rgba(2,52,110,.1);
+  transition:transform .2s var(--ease),translate .45s var(--ease),box-shadow .45s var(--ease)}
+.hf-card:active{transform:scale(.98)}
+.hf-t{grid-area:t;align-self:end;display:block;font-size:17px;line-height:1.2;font-weight:600;letter-spacing:-.015em}
+.hf-d{grid-area:d;align-self:start;display:block;margin-top:3px;font-size:14px;line-height:1.35;color:var(--fg-3)}
+.hf-card::after{content:"";grid-area:go;width:9px;height:9px;justify-self:center;border-right:2px solid var(--muted);border-top:2px solid var(--muted);rotate:45deg}
 /* PLACEHOLDER for the program illustration: replace the whole .hf-art span with
    <img class="hf-art" src="…" alt=""> (it keeps the size, radius and crop). */
-.hf-art{flex:1;min-height:0;margin-top:12px;border-radius:var(--r-m);display:flex;align-items:center;justify-content:center;object-fit:cover;width:100%;
+.hf-art{grid-area:art;width:76px;height:76px;border-radius:14px;display:flex;align-items:center;justify-content:center;object-fit:cover;overflow:hidden;
   background:linear-gradient(160deg,color-mix(in srgb,var(--t) 18%,#fff),color-mix(in srgb,var(--t) 52%,#fff));
-  font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.9)}
+  font-size:0;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.9)}
 @media (prefers-reduced-motion:no-preference){
-  /* in: the cards come up from below one after another, already fanned */
-  .hf li{animation:hf-in .9s var(--ease) backwards}
-  .hf li:nth-child(1){animation-delay:.34s}.hf li:nth-child(2){animation-delay:.22s}.hf li:nth-child(3){animation-delay:.46s}
+  .hf li{animation:rise .6s var(--ease) backwards}
+  .hf li:nth-child(2){animation-delay:.2s}.hf li:nth-child(1){animation-delay:.28s}.hf li:nth-child(3){animation-delay:.36s}
 }
 @keyframes hf-in{from{opacity:0;translate:0 45%}}
 @keyframes bob{50%{transform:translateY(-8px)}}
@@ -207,13 +205,21 @@ h1{text-wrap:balance}
   .cta-block .btn{width:auto;min-width:240px}
   .trust{width:auto}
   .hero>.hero-grid{margin:0 16px;padding:64px 32px 0;border-radius:36px}
-  .hf{--cw:clamp(250px,22vw,330px);flex:none;height:calc(var(--cw)*1.02);min-height:0;margin:44px -32px 0}
-  .hf li:nth-child(1){--dx:calc(var(--cw)*-.82);--dy:48px;--r:-10deg}
-  .hf li:nth-child(3){--dx:calc(var(--cw)*.82);--dy:48px;--r:10deg}
-  .hf-card{padding:20px 16px 16px;border-radius:28px}
-  .hf-t{font-size:21px}
-  .hf-d{font-size:15px;margin-top:6px}
-  .hf-art{margin-top:16px;font-size:12px}
+  /* the fan: three cards share one anchor (top centre of .hf), the panel crops their lower part.
+     --dx/--dy/--r place the two side cards; the middle one stands straight, in front. --cw is the card width. */
+  .hf{--cw:clamp(250px,22vw,330px);display:block;position:relative;flex:none;height:calc(var(--cw)*1.02);margin:44px -32px 0;padding:0}
+  .hf li{position:absolute;top:0;bottom:-72px;left:50%;width:var(--cw);margin-left:calc(var(--cw)/-2);z-index:1;
+    transform:translate(var(--dx,0),var(--dy,0)) rotate(var(--r,0deg));transform-origin:50% 100%;animation-name:hf-in;animation-duration:.9s}
+  .hf li:nth-child(1){--dx:calc(var(--cw)*-.82);--dy:48px;--r:-10deg;animation-delay:.34s}
+  .hf li:nth-child(2){z-index:2;animation-delay:.22s}
+  .hf li:nth-child(3){--dx:calc(var(--cw)*.82);--dy:48px;--r:10deg;animation-delay:.46s}
+  .hf-card{display:flex;flex-direction:column;align-items:stretch;aspect-ratio:3/4.1;min-height:100%;padding:20px 16px 16px;border-radius:28px;
+    box-shadow:0 1px 0 rgba(255,255,255,.6) inset,0 28px 48px -18px rgba(2,52,110,.5),0 4px 12px rgba(2,52,110,.12)}
+  .hf-card::after{display:none}
+  .hf-card:active{transform:none}
+  .hf-t{font-size:21px;align-self:auto}
+  .hf-d{font-size:15px;margin-top:6px;align-self:auto}
+  .hf-art{flex:1;width:100%;height:auto;min-height:0;margin-top:16px;border-radius:var(--r-m);font-size:12px}
   /* under the pointer a card lifts out of the fan */
   .hf li:hover{z-index:3}
   .hf-card:hover{translate:0 -18px;box-shadow:0 1px 0 rgba(255,255,255,.6) inset,0 40px 60px -20px rgba(2,52,110,.6),0 4px 12px rgba(2,52,110,.14)}
