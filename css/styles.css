@@ -101,9 +101,9 @@ h1{text-wrap:balance}
 /* the three programs as a fan of cards (same on phone and desktop, only the sizes change): equal fixed-size cards
    (--cw × --ch) stand on the bottom edge of the hero, which crops them; the clouds show above. --dx/--dy/--r place
    the two side cards; the middle one stands straight, in front. */
-.hf{--cw:min(70vw,320px);--ch:calc(var(--cw)*1.02);--sb:calc(81px + env(safe-area-inset-bottom,0px));position:relative;flex:none;height:calc(var(--ch)*.8 + var(--sb));margin:24px calc(-1*var(--gx)) 0;padding:0;list-style:none}
+.hf{--cw:min(80vw,400px,100svh - 450px);--ch:calc(var(--cw)*1.02);--sb:calc(81px + env(safe-area-inset-bottom,0px));--lift:calc(var(--sb) + 14px);position:relative;flex:none;height:calc(var(--ch) + var(--lift));margin:24px calc(-1*var(--gx)) 0;padding:0;list-style:none}
 /* every card is the same fixed size and stands on the bottom edge of the screen, which crops its lower part */
-.hf li{position:absolute;bottom:calc(var(--sb) - var(--ch)*.2);left:50%;width:var(--cw);height:var(--ch);margin-left:calc(var(--cw)/-2);z-index:1;
+.hf li{position:absolute;bottom:var(--lift);left:50%;width:var(--cw);height:var(--ch);margin-left:calc(var(--cw)/-2);z-index:1;
   transform:translate(var(--dx,0),var(--dy,0)) rotate(var(--r,0deg));transform-origin:50% 100%;transition:transform .8s cubic-bezier(.32,.72,0,1)}
 .hf li[data-slot="l"]{--dx:calc(var(--cw)*-.68);--dy:24px;--r:-9deg}
 .hf li[data-slot="c"]{z-index:3}
