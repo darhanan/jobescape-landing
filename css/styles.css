@@ -61,11 +61,11 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 
 /* ---------- hero: copy + one-card-at-a-time tool carousel ---------- */
 .sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
-/* phone: exactly one screen tall; the logo carousel fills the free space on top, the copy sits at the bottom */
+/* phone: exactly one screen tall; the copy sits on top, the logo carousel fills the free space under it */
 .hero{position:relative;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;padding:56px 0 calc(28px + env(safe-area-inset-bottom,0px));overflow:hidden;background:var(--page)}
 .hero>.wrap{flex:1;display:flex;flex-direction:column;width:100%}
 .hero-grid{position:relative;z-index:1;flex:1;display:flex;flex-direction:column;gap:16px}
-.copy{display:flex;flex-direction:column;align-items:flex-start;gap:16px}
+.copy{display:flex;flex-direction:column;align-items:flex-start;gap:16px;padding-top:20px}
 h1{margin:0;font-size:clamp(30px,9.2vw,38px);line-height:1.08;font-weight:700;letter-spacing:-.03em}
 /* the four tools in the headline, in the accent color */
 .hl{color:var(--accent)}
@@ -81,7 +81,7 @@ h1{text-wrap:balance}
 
 /* carousel: only the 3D logo tiles. All share one grid cell; main.js sets --x (offset in tile widths),
    --sc and --op from each tile's distance to the active one: the active tile is big, two on each side shrink and fade */
-.hc{position:relative;margin:0 calc(-1*var(--gx));order:-1;flex:1;display:flex;flex-direction:column;justify-content:center;min-height:260px}
+.hc{position:relative;margin:0 calc(-1*var(--gx));flex:1;display:flex;flex-direction:column;justify-content:center;min-height:260px}
 .hc-stage{display:grid;justify-items:center;align-items:center;padding:72px 0;margin:-44px 0 -36px;touch-action:pan-y;user-select:none}
 /* one even ease-in-out for the whole turn; transform and opacity only, on their own layer */
 .hc-card{--hc-ease:cubic-bezier(.65,0,.35,1);grid-area:1/1;width:clamp(160px,48vw,210px);transform:translateX(calc(var(--x,0)*100%)) scale(var(--sc,1));opacity:var(--op,1);transition:transform .8s var(--hc-ease),opacity .8s var(--hc-ease);will-change:transform,opacity}
@@ -174,17 +174,20 @@ h1{text-wrap:balance}
   .trust b{font-size:22px}
   .trust span{font-size:15px}
   .trust{gap:48px}
-  /* desktop: one screen; copy on the left, the logo carousel on the right.
-     .hero>.hero-grid (not .hero-grid): the same element is .hero>.wrap, which sets display:flex for phones */
-  .hero{justify-content:center;padding:calc(72px + 32px) 0 48px}
+  /* desktop: one screen; the copy centred on top, the logo carousel runs edge to edge under it */
+  .hero{justify-content:center;padding:calc(72px + 48px) 0 40px}
   .hero>.wrap{flex:0 1 auto}
-  .hero>.hero-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);align-items:center;gap:24px}
-  .copy{gap:20px}
-  .cta-block{width:auto}
+  .hero>.hero-grid{gap:8px}
+  .copy{gap:20px;padding-top:0;align-items:center;text-align:center}
+  .copy h1{max-width:20ch}
+  .sub{margin:0 auto}
+  .cta-block{width:auto;align-items:center}
   .cta-block .btn{width:auto;min-width:240px}
-  .hc{margin:0 calc(-1*var(--gx)) 0 0;order:0;flex:none;min-height:0}
-  .hc-card{width:clamp(200px,min(17vw,30vh),280px)}
-  .hc-stage{padding:96px 0;margin:-56px 0 -40px}
+  .trust{width:auto;justify-content:center}
+  .trust li{align-items:center}
+  .hc{margin:0 calc(-1*var(--gx));flex:none;min-height:0}
+  .hc-card{width:clamp(180px,min(15vw,26vh),260px)}
+  .hc-stage{padding:88px 0;margin:-48px 0 -56px}
 
 }
 

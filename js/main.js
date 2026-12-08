@@ -243,8 +243,8 @@ document.documentElement.classList.add('js');
   var n=cards.length,SPEED=1/2.6;  // logos per second: one passes the middle every 2.6s
   var mqD=matchMedia('(min-width:768px)'),reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
   // [offset in tile widths, scale, opacity] at a distance of 0, 1, 2, 3 tiles from the middle; in between it
-  // blends. On desktop the outer logos would sit under the copy, so they fade out sooner there.
-  function table(){return [[0,1,1],[.98,.66,.6],[1.68,.45,mqD.matches?0:.26],[2.3,.3,0]]}
+  // blends. The carousel sits under the copy at every width, so all of it stays visible.
+  function table(){return [[0,1,1],[.98,.66,.6],[1.68,.45,.26],[2.3,.3,0]]}
   var T=table();
   function look(a){var i=Math.min(Math.floor(a),2),f=Math.min(a-i,1),A=T[i],B=T[i+1];
     return [A[0]+(B[0]-A[0])*f,A[1]+(B[1]-A[1])*f,A[2]+(B[2]-A[2])*f]}
