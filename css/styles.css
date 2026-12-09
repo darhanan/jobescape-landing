@@ -280,12 +280,18 @@ section[id]{scroll-margin-top:56px}
 /* role name bottom-left over a bottom scrim, so it never sits on a face */
 .tile-p:not(.big):has(img)::after{background:linear-gradient(0deg,rgba(var(--scrim),.72) 0,rgba(var(--scrim),.3) 28%,rgba(var(--scrim),0) 50%)}
 .tile-p:not(.big)>b{position:absolute;left:16px;right:16px;bottom:14px;font-size:22px;font-weight:500;line-height:1.2;letter-spacing:-.01em;text-shadow:none}
-.tile-p.t1 img{object-position:50% 30%}
-.tile-p.t2 img{object-position:55% 30%}
-.tile-p.t4 img{object-position:52% 40%}
-.tile-p.t5 img{object-position:58% 40%}
+.tile-p.t1 img{object-position:56% 60%}
+.tile-p.t2 img{object-position:55% 60%}
+.tile-p.t4 img{object-position:50% 60%}
+.tile-p.t5 img{object-position:85% 60%}
 .tile-p>small{position:absolute;left:12px;bottom:9px;font-size:11px;font-weight:600;color:var(--muted)}
 .tile-p.big>b{position:absolute;top:18px;left:0;right:0;text-align:center}
+/* light 3D illustrations instead of photos: dark titles, no dark wash over the picture */
+.tile-p.light{color:var(--fg)}
+.tile-p.light:has(img)::after{background:none}
+.tile-p.light>b{text-shadow:none}
+.tile-p.light .glass{color:var(--on-dark);background:rgba(var(--scrim),.62)}
+.tile-p.t3.light img{object-position:40% 50%}
 .glass{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);width:min(320px,calc(100% - 32px));padding:14px 16px;border-radius:var(--r-s);background:rgba(var(--scrim),.42);-webkit-backdrop-filter:blur(16px) saturate(1.4);backdrop-filter:blur(16px) saturate(1.4);display:flex;flex-direction:column;gap:4px;text-align:left}
 .g-k{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--on-dark-2)}
 .g-t{font-size:17px;font-weight:600;line-height:1.3}
