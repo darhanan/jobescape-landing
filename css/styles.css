@@ -361,7 +361,7 @@ section[id]{scroll-margin-top:56px}
 .final .btn{width:100%;max-width:420px;margin-top:10px}
 
 /* ---- footer ---- */
-.foot{background:var(--page);border-top:1px solid var(--line);padding:48px 0 calc(32px + env(safe-area-inset-bottom,0px))}
+.foot{background:var(--sunk);padding:48px 0 calc(32px + env(safe-area-inset-bottom,0px))}
 .f-top{display:flex;flex-direction:column;gap:32px}
 .foot .logo{margin:0}
 .f-brand p{margin:10px 0 0;font-size:15px;line-height:1.5;color:var(--fg-2);max-width:32ch}
