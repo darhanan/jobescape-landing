@@ -210,7 +210,6 @@ section[id]{scroll-margin-top:56px}
 .kicker{margin:0 0 12px;font-size:13px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
 .sec h2,.final h2{margin:0;font-size:30px;line-height:1.12;font-weight:700;letter-spacing:-.025em;text-wrap:balance}
 .lead{margin:12px 0 0;font-size:17px;line-height:1.5;color:var(--fg-2);text-wrap:pretty}
-.ph-inline{display:inline-block;font-size:13px;font-weight:600;line-height:1.4;color:var(--fg-2);background:var(--sunk);border:1px solid var(--line);border-radius:var(--r-s);padding:2px 8px;vertical-align:middle}
 .hscroll{scrollbar-width:none}
 .hscroll::-webkit-scrollbar{display:none}
 
