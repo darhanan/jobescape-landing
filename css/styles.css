@@ -238,38 +238,20 @@ section[id]{scroll-margin-top:56px}
 .eco-list button[aria-selected="false"] .bar{display:none}
 .eco-list button:focus-visible,.vid-pp:focus-visible{outline:none;box-shadow:var(--ring)}
 
-/* ---- 3 · role mosaic ---- */
+/* ---- 3 · skills mosaic ----
+   six light 3D illustrations: two wide tiles, then four small. The pictures were prepared to one flat
+   background (#E9E9EC, the tile colour) with an empty top, so the title sits top-left on clear space.
+   Small tiles: the square picture, nudged down a little for a two-line title. Wide tiles: the square,
+   a bit larger than the tile's height, centred, its side edges faded into the tile. */
 .mosaic{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.tile-p{position:relative;border-radius:var(--r-m);overflow:hidden;aspect-ratio:1/.86;display:flex;align-items:center;justify-content:center;color:var(--on-dark);background:var(--sunk);isolation:isolate}
-.tile-p.big{grid-column:span 2;aspect-ratio:1/1.04}
-.tile-p img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:56% 30%;z-index:-2;transition:transform .7s var(--ease)}
+.tile-p{position:relative;border-radius:var(--r-m);overflow:hidden;aspect-ratio:1/1;color:var(--fg);background:#E9E9EC;isolation:isolate}
+.tile-p.wide{grid-column:span 2;aspect-ratio:1.6/1}
+.tile-p img{position:absolute;left:0;top:7%;width:100%;height:100%;object-fit:cover;z-index:-1;transition:transform .7s var(--ease)}
+.tile-p.wide img{left:50%;top:auto;bottom:-8%;width:auto;height:130%;aspect-ratio:1/1;translate:-50% 0;
+  -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 16%,#000 84%,transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 16%,#000 84%,transparent 100%)}
 .tile-p:hover img{transform:scale(1.05)}
-.tile-p:has(img)::after{content:"";position:absolute;inset:0;background:rgba(var(--scrim),.16);z-index:-1}
-.tile-p.big:has(img)::after{background:linear-gradient(180deg,rgba(var(--scrim),.35) 0,rgba(var(--scrim),0) 30%,rgba(var(--scrim),0) 55%,rgba(var(--scrim),.35) 100%)}
-.tile-p:not(:has(img)){color:var(--fg)}
-.tile-p>b{font-size:22px;font-weight:600;letter-spacing:-.015em}
-.tile-p:has(img)>b{text-shadow:0 1px 14px rgba(var(--scrim),.35)}
-/* role name bottom-left over a bottom scrim, so it never sits on a face */
-.tile-p:not(.big):has(img)::after{background:linear-gradient(0deg,rgba(var(--scrim),.72) 0,rgba(var(--scrim),.3) 28%,rgba(var(--scrim),0) 50%)}
-.tile-p:not(.big)>b{position:absolute;left:16px;right:16px;bottom:14px;font-size:22px;font-weight:500;line-height:1.2;letter-spacing:-.01em;text-shadow:none}
-.tile-p.t1 img{object-position:56% 60%}
-.tile-p.t2 img{object-position:55% 60%}
-.tile-p.t4 img{object-position:50% 60%}
-.tile-p.t5 img{object-position:85% 60%}
-.tile-p>small{position:absolute;left:12px;bottom:9px;font-size:11px;font-weight:600;color:var(--muted)}
-.tile-p.big>b{position:absolute;top:18px;left:0;right:0;text-align:center}
-/* light 3D illustrations instead of photos: dark titles, no dark wash over the picture */
-.tile-p.light{color:var(--fg)}
-.tile-p.light:has(img)::after{background:none}
-.tile-p.light>b{text-shadow:none}
-.tile-p.light .glass{color:var(--on-dark);background:rgba(var(--scrim),.62)}
-.tile-p.t3.light img{object-position:40% 50%}
-.glass{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);width:min(320px,calc(100% - 32px));padding:14px 16px;border-radius:var(--r-s);background:rgba(var(--scrim),.42);-webkit-backdrop-filter:blur(16px) saturate(1.4);backdrop-filter:blur(16px) saturate(1.4);display:flex;flex-direction:column;gap:4px;text-align:left}
-.g-k{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--on-dark-2)}
-.g-t{font-size:17px;font-weight:600;line-height:1.3}
-.g-m{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--on-dark);margin-top:6px}
-.g-m>span{display:inline-flex;align-items:center;gap:5px;padding:5px 8px;border-radius:var(--r-s);background:var(--on-dark-hover)}
-.g-m .i{width:14px;height:14px}
+.tile-p>b{position:absolute;top:14px;left:16px;right:16px;font-size:18px;font-weight:600;line-height:1.2;letter-spacing:-.015em}
+.tile-p.wide>b{top:18px;left:20px;font-size:22px}
 
 /* ---- 5 · programs ---- */
 /* Cosmos-style carousel: every card sits in one grid cell (so all are as tall as the tallest) and main.js
@@ -429,12 +411,11 @@ section[id]{scroll-margin-top:56px}
 
   /* rows and gap scale with the content width, so every tile keeps the shape it has at 1136px (a 1200px screen) */
   #roles .wrap{container-type:inline-size}
-  .mosaic{grid-template-columns:1fr 1.3fr 1fr;grid-template-rows:230px 230px 170px;grid-template-areas:"t1 big t2" "t4 big t5" "t4 big t5";gap:10px}
-  .mosaic{grid-template-rows:calc(100cqw*230/1136) calc(100cqw*230/1136) calc(100cqw*170/1136);gap:calc(100cqw*10/1136)}
-  .tile-p,.tile-p.big{aspect-ratio:auto}
-  .tile-p.t1{grid-area:t1}.tile-p.t2{grid-area:t2}.tile-p.big{grid-area:big}.tile-p.t4{grid-area:t4}.tile-p.t5{grid-area:t5}
-  .tile-p.big>b{font-size:26px}
-  .tile-p:not(.big)>b{left:20px;bottom:18px}
+  .mosaic{grid-template-columns:repeat(4,1fr);grid-template-rows:calc(100cqw*320/1136) calc(100cqw*276/1136);gap:calc(100cqw*10/1136)}
+  .tile-p,.tile-p.wide{aspect-ratio:auto}
+  /* titles and their inset scale with the grid too, so a title never runs into the picture on a tablet */
+  .tile-p>b{top:calc(100cqw*20/1136);left:calc(100cqw*22/1136);font-size:clamp(15px,100cqw*22/1136,22px)}
+  .tile-p.wide>b{top:calc(100cqw*24/1136);left:calc(100cqw*26/1136);font-size:clamp(18px,100cqw*26/1136,26px)}
 
   .pc-body{padding:22px 16px 16px}
   /* desktop: no carousel, the three programs stand in one row, all equal (main.js marks every card .on) */
