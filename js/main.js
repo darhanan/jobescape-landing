@@ -18,7 +18,7 @@ document.documentElement.classList.add('js');
 })();
 
 (function(){
-  var nav=document.getElementById('nav'),hero=document.querySelector('.hero'),product=document.getElementById('product');
+  var nav=document.getElementById('nav'),hero=document.querySelector('.hero');
   var burger=document.getElementById('burger'),sheet=document.getElementById('sheet');
   var st=document.getElementById('sticky'),stBtn=st.querySelector('a');
   var reduceMq=matchMedia('(prefers-reduced-motion: reduce)');
@@ -29,7 +29,7 @@ document.documentElement.classList.add('js');
   function update(){ticking=false;
     // read everything first, then write
     pinned=getComputedStyle(hero).position==='sticky';heroH=hero.offsetHeight||1;
-    var y=window.scrollY,navH=nav.offsetHeight,prodTop=product.getBoundingClientRect().top;
+    var y=window.scrollY;
     var p=pinned?Math.min(1,Math.max(0,y/heroH)):0;
     nav.classList.toggle('scrolled',y>4);
     // hero → #product: progress for the blur / dim / fade in CSS
