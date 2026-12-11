@@ -42,34 +42,11 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .logo{display:flex;align-items:center;gap:8px;font-weight:700;font-size:18px;letter-spacing:-.01em;margin-inline-end:auto}
 .logo svg{width:28px;height:28px;color:var(--brand)}
 .links{display:none}
-.login{display:none;align-items:center;height:40px;padding:0 12px;border-radius:var(--r-s);font-weight:500;font-size:16px;white-space:nowrap}
+.login{display:flex;align-items:center;height:40px;padding:0 12px;border-radius:var(--r-s);font-weight:500;font-size:16px;white-space:nowrap}
 .login:hover{background:var(--sunk)}
 .burger{width:40px;height:40px;border-radius:var(--r-s);display:flex;align-items:center;justify-content:center}
 .burger:hover{background:var(--sunk)}
 .nav .cta-sm{display:none}
-
-/* ---------- language: a pill with the globe and the code; the list opens under it ---------- */
-.lang{position:relative}
-.lang-btn{display:flex;align-items:center;gap:6px;height:36px;padding:0 12px;border:1px solid var(--line);border-radius:var(--r-full);font-size:14px;font-weight:600;letter-spacing:.01em;white-space:nowrap;transition:background .15s,border-color .15s}
-.lang-btn:hover{background:var(--sunk)}
-.lang-btn .i{width:16px;height:16px}
-.vc .nav:not(.scrolled):not(:has(.burger[aria-expanded="true"])) .lang-btn{border-color:var(--on-dark-line)}
-.vc .nav:not(.scrolled):not(:has(.burger[aria-expanded="true"])) .lang-btn:hover{background:rgba(255,255,255,.16)}
-/* phone: a panel the width of the screen under the nav; 768+: a card under the pill */
-.lang-menu{position:fixed;top:60px;left:max(8px,env(safe-area-inset-left,0px));right:max(8px,env(safe-area-inset-right,0px));z-index:30;
-  max-height:calc(100svh - 76px);overflow:auto;overscroll-behavior:contain;padding:8px;border-radius:var(--r-m);background:var(--surface);color:var(--fg);
-  border:1px solid var(--line);box-shadow:0 2px 8px rgba(0,0,0,.06),0 24px 48px -16px rgba(24,24,27,.28)}
-.lang-menu[hidden]{display:none}
-.lang-title{margin:6px 10px 6px;font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
-.lang-menu ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:2px}
-.lang-menu a{display:flex;align-items:center;min-height:44px;padding:8px 10px;border-radius:var(--r-s);font-size:15px;line-height:1.25;color:var(--fg)}
-.lang-menu a:hover{background:var(--sunk)}
-.lang-menu a[aria-current]{background:var(--accent-soft);color:var(--accent-ink);font-weight:600}
-@media (min-width:768px){
-  .lang-menu{position:absolute;top:calc(100% + 10px);left:auto;right:0;width:min(520px,calc(100vw - 32px));max-height:min(calc(100vh - 96px),640px)}
-  [dir="rtl"] .lang-menu{right:auto;left:0}
-  .lang-menu ul{grid-template-columns:repeat(3,1fr)}
-}
 
 /* ---------- buttons ---------- */
 .btn{position:relative;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:56px;padding:8px 28px;text-align:center;line-height:1.2;border-radius:var(--r-s);font-weight:600;font-size:17px;letter-spacing:-.005em;background:var(--accent);color:var(--on-dark);transition:background .15s,transform .15s var(--ease)}
@@ -179,6 +156,9 @@ h1,h2,h3,.tile-p>b,.rev-t,.pc-btn,.btn{overflow-wrap:break-word;hyphens:auto}
 .sheet a.l{display:flex;justify-content:space-between;align-items:center;height:56px;font-size:20px;font-weight:600;letter-spacing:-.01em;border-bottom:1px solid var(--line)}
 .sheet a.l .i{color:var(--muted)}
 .sheet .btn{margin-top:auto;width:100%}
+/* phone: Log in sits in the nav; when it doesn't fit next to the logo in this language (main.js sets .compact) it moves here */
+.sheet .sheet-login{display:none}
+@media (max-width:767px){.nav.compact .login{display:none}.nav.compact~.sheet .sheet-login{display:flex}}
 
 /* ---------- small phones ---------- */
 @media (max-width:374px){
@@ -192,14 +172,13 @@ h1,h2,h3,.tile-p>b,.rev-t,.pc-btn,.btn{overflow-wrap:break-word;hyphens:auto}
   /* full-width layout: content runs edge to edge, only the side gutters (--gx) stay */
   .wrap{max-width:none}
   .nav .wrap{height:72px;gap:8px}
-  .login{display:flex}
   .links{display:flex;gap:4px;margin-inline-end:12px}
   .links a{white-space:nowrap;height:40px;display:flex;align-items:center;padding:0 12px;border-radius:var(--r-s);font-size:16px;font-weight:500;color:var(--fg-2)}
   .links a:hover{background:var(--sunk);color:var(--fg)}
   .burger{display:none}
   .nav .cta-sm{display:inline-flex}
   .sheet{display:none}
-  /* tablet, or a language with long nav words: the links don't fit next to language, Log in and Start,
+  /* tablet, or a language with long nav words: the links don't fit next to Log in and Start,
      so they go into the menu sheet (main.js measures and sets .compact) */
   .nav.compact .links{display:none}
   .nav.compact .burger{display:flex}

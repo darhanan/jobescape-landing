@@ -70,14 +70,14 @@ I18N.ready.then(function(){
 
   burger.addEventListener('click',function(){var o=sheet.classList.toggle('open');burger.setAttribute('aria-expanded',o);sheet.setAttribute('aria-hidden',!o);update()});
 
-  // 768+: the links sit in the nav only if everything fits in this language at this width; otherwise they fold
-  // into the burger menu (CSS .nav.compact). Measured with the links shown, in the same frame, so nothing flickers.
+  // The nav must fit in one row in every language. 768+: if the links don't fit, they fold into the burger
+  // menu; phone: if Log in doesn't fit next to the logo, it moves into the menu (CSS .nav.compact).
+  // Measured with everything shown, in the same frame, so nothing flickers.
   var navWrap=nav.querySelector('.wrap'),desk=matchMedia('(min-width:768px)');
-  function fit(){if(!desk.matches){nav.classList.remove('compact');return}
-    nav.classList.remove('compact');
+  function fit(){nav.classList.remove('compact');
     var fits=navWrap.scrollWidth<=navWrap.clientWidth+1;
     if(!fits)nav.classList.add('compact');
-    else if(sheet.classList.contains('open')){sheet.classList.remove('open');burger.setAttribute('aria-expanded','false');sheet.setAttribute('aria-hidden','true')}}
+    else if(desk.matches&&sheet.classList.contains('open')){sheet.classList.remove('open');burger.setAttribute('aria-expanded','false');sheet.setAttribute('aria-hidden','true')}}
   fit();window.addEventListener('resize',fit);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit);
   // a link in the sheet closes it (it jumps to a section of this page)
   sheet.addEventListener('click',function(e){if(e.target.closest('a[href^="#"]')){sheet.classList.remove('open');burger.setAttribute('aria-expanded','false');sheet.setAttribute('aria-hidden','true');update()}});
