@@ -17,7 +17,7 @@
 
 /* ---- options: native radios inside big cards. Phone: rows (logo tile · text · check); 768+: three columns ---- */
 .qz-opts{margin:0;padding:0;border:0;min-width:0;display:flex;flex-direction:column;gap:12px}
-.qo{position:relative;display:grid;grid-template-columns:88px 1fr 28px;align-items:center;gap:16px;padding:10px 16px 10px 10px;
+.qo{position:relative;display:grid;grid-template-columns:88px 1fr 28px;align-items:center;gap:16px;padding-block:10px;padding-inline:10px 16px;
   border-radius:24px;background:var(--surface);border:1px solid var(--line);box-shadow:var(--sh-card);cursor:pointer;
   -webkit-tap-highlight-color:transparent;transition:border-color .2s,box-shadow .3s var(--ease),transform .3s var(--ease),background .2s;
   animation:rise .5s var(--ease) backwards}
@@ -29,8 +29,10 @@
 .qo-art img{width:72%;height:auto;-webkit-user-drag:none;user-select:none;
   filter:drop-shadow(0 10px 14px color-mix(in srgb,var(--t) 40%,transparent));transition:scale .5s var(--ease)}
 .qo-txt{display:flex;flex-direction:column;gap:4px;min-width:0}
-.qo-t{font-size:19px;line-height:1.25;font-weight:600;letter-spacing:-.015em}
-.qo-d{font-size:15px;line-height:1.45;color:var(--fg-3)}
+.qo-t{font-size:19px;line-height:1.25;font-weight:600;letter-spacing:-.015em;overflow-wrap:break-word;hyphens:auto}
+.qo-d{font-size:15px;line-height:1.45;color:var(--fg-3);overflow-wrap:break-word;hyphens:auto}
+/* small phones: a smaller picture leaves the text room for "Microsoft 365" and long words in other languages */
+@media (max-width:374px){.qo{grid-template-columns:64px 1fr 24px;gap:12px}.qo-check{width:24px;height:24px}}
 /* the check: an empty ring until chosen, then a blue disc with a tick */
 .qo-check{width:28px;height:28px;border-radius:var(--r-full);border:2px solid var(--line);display:flex;align-items:center;justify-content:center;
   color:transparent;transition:background .2s,border-color .2s,color .2s,transform .3s cubic-bezier(.34,1.56,.64,1)}
@@ -62,7 +64,7 @@
   .qo-txt{padding:18px 12px 14px;text-align:center;align-items:center}
   .qo-t{font-size:21px}
   .qo-d{font-size:16px;text-wrap:balance}
-  .qo-check{position:absolute;top:22px;right:22px;background:var(--surface)}
+  .qo-check{position:absolute;top:22px;inset-inline-end:22px;background:var(--surface)}
   .qo:hover{transform:translateY(-4px);box-shadow:0 2px 8px rgba(0,0,0,.05),0 18px 36px -12px rgba(24,24,27,.18)}
   .qo:has(.qo-in:checked):hover{transform:translateY(-4px)}
   .qz-cta{position:static;margin:40px 0 0;padding:0;background:none}

@@ -13,6 +13,6 @@
   sync();
   form.addEventListener('submit',function(e){e.preventDefault();var c=chosen();if(!c)return;
     var to=c.dataset.next;
-    if(!to){note.textContent='The next step isn’t ready yet.';return}   // placeholder until the funnel continues
+    if(!to){note.textContent=window.I18N?I18N.t('quiz.next','The next step isn’t ready yet.'):'The next step isn’t ready yet.';return}   // placeholder until the funnel continues
     location.href=to+(to.indexOf('?')<0?'?':'&')+'program='+encodeURIComponent(c.value)});
 })();

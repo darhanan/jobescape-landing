@@ -1,5 +1,22 @@
 document.documentElement.classList.add('js');
 
+// Everything below waits for the page's language (js/i18n.js): the text is swapped in first, so the review
+// cards are cloned, dates written and numbers counted in that language.
+var I18N=window.I18N||{lang:'en',intl:'en',t:function(k,f){return f},ready:Promise.resolve()};
+I18N.ready.then(function(){
+
+(function(){
+  // reviews: each date is "N days ago" (data-ago), so the cards always look recent; written in the page's language
+  var fmt=new Intl.DateTimeFormat(I18N.intl,{day:'numeric',month:'short',year:'numeric'});
+  [].forEach.call(document.querySelectorAll('.rev-date[data-ago]'),function(el){
+    var d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()-(+el.dataset.ago||0));
+    el.textContent=fmt.format(d);el.setAttribute('datetime',d.toISOString().slice(0,10))});
+  // hero ratings: numbers in the page's language (4,4 · 250 тыс.)
+  [].forEach.call(document.querySelectorAll('.hero .trust data.n'),function(el){
+    var dec=+el.dataset.dec||0,o=el.hasAttribute('data-compact')?{notation:'compact',maximumFractionDigits:0}:{minimumFractionDigits:dec,maximumFractionDigits:dec};
+    var nf=new Intl.NumberFormat(I18N.intl,o),suf=el.dataset.suffix||'';el._fmt={format:function(x){return nf.format(x)+suf}};el.textContent=el._fmt.format(+el.value)});
+})();
+
 (function(){
   // soft reveal on scroll (#roles → .final): headings first, then the cards of each grid 60ms apart.
   // Runs first so a later error can't leave content hidden; CSS hides only .r elements, only under html.js.
@@ -53,6 +70,18 @@ document.documentElement.classList.add('js');
 
   burger.addEventListener('click',function(){var o=sheet.classList.toggle('open');burger.setAttribute('aria-expanded',o);sheet.setAttribute('aria-hidden',!o);update()});
 
+  // 768+: the links sit in the nav only if everything fits in this language at this width; otherwise they fold
+  // into the burger menu (CSS .nav.compact). Measured with the links shown, in the same frame, so nothing flickers.
+  var navWrap=nav.querySelector('.wrap'),desk=matchMedia('(min-width:768px)');
+  function fit(){if(!desk.matches){nav.classList.remove('compact');return}
+    nav.classList.remove('compact');
+    var fits=navWrap.scrollWidth<=navWrap.clientWidth+1;
+    if(!fits)nav.classList.add('compact');
+    else if(sheet.classList.contains('open')){sheet.classList.remove('open');burger.setAttribute('aria-expanded','false');sheet.setAttribute('aria-hidden','true')}}
+  fit();window.addEventListener('resize',fit);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit);
+  // a link in the sheet closes it (it jumps to a section of this page)
+  sheet.addEventListener('click',function(e){if(e.target.closest('a[href^="#"]')){sheet.classList.remove('open');burger.setAttribute('aria-expanded','false');sheet.setAttribute('aria-hidden','true');update()}});
+
   document.querySelectorAll('[data-cta]').forEach(function(b){
     b.addEventListener('click',function(e){
       var r=b.getBoundingClientRect(),d=Math.max(r.width,r.height)*2.2,s=document.createElement('span');
@@ -73,15 +102,16 @@ document.documentElement.classList.add('js');
   function chapterAt(t){var i=0;for(var k=1;k<CH.length;k++)if(t>=CH[k]-.05)i=k;return i}
   function setTab(i){if(i===cur)return;cur=i;
     tabs.forEach(function(t,k){t.setAttribute('aria-selected',k===i);t.tabIndex=k===i?0:-1;if(k!==i)t.style.setProperty('--p',0)});
-    if(!mqD.matches){var b=tabs[i].parentNode,l=b.offsetLeft-16,r=b.offsetLeft+b.offsetWidth+16;
-      if(l<list.scrollLeft||r>list.scrollLeft+list.clientWidth)list.scrollTo({left:l,behavior:'smooth'})}}
+    if(!mqD.matches){var b=tabs[i].parentNode.getBoundingClientRect(),r=list.getBoundingClientRect(),dx=0;
+      if(b.left<r.left+16)dx=b.left-r.left-16;else if(b.right>r.right-16)dx=b.right-r.right+16;
+      if(dx)list.scrollBy({left:dx,behavior:'smooth'})}}
   function tick(){var t=v.currentTime||0,i=chapterAt(t),e=CH[i+1]||END;setTab(i);
     tabs[i].style.setProperty('--p',Math.max(0,Math.min(1,(t-CH[i])/(e-CH[i]))).toFixed(4));
     raf=v.paused?0:requestAnimationFrame(tick)}
   function load(){var src=v.dataset[mqD.matches?'srcD':'srcM'];if(loaded===src)return;
     var t=loaded?v.currentTime:0;loaded=src;v.poster=mqD.matches?v.dataset.posterD:posterM;v.src=src;
     if(t)v.addEventListener('loadedmetadata',function(){v.currentTime=t},{once:true})}
-  function sync(){box.classList.toggle('paused',v.paused);pp.setAttribute('aria-label',v.paused?'Play video':'Pause video')}
+  function sync(){box.classList.toggle('paused',v.paused);pp.setAttribute('aria-label',v.paused?I18N.t('a11y.play','Play video'):I18N.t('a11y.pause','Pause video'))}
   function play(){load();var r=v.play();if(r&&r.catch)r.catch(function(){sync()})}
   function want(){return visible&&!userPaused&&!reduce}
   v.addEventListener('play',function(){sync();if(!raf)raf=requestAnimationFrame(tick)});
@@ -210,14 +240,12 @@ document.documentElement.classList.add('js');
     else{track.classList.add('in');start()}
   }
 
-  // hero ratings: count up from zero once, keeping the exact final text
-  [].forEach.call(document.querySelectorAll('.hero .trust b'),function(b){
-    var n=b.lastChild;if(!n||n.nodeType!==3)return;
-    var m=n.nodeValue.match(/^([\d.]+)(.*)$/);if(!m)return;
-    var to=parseFloat(m[1]),dec=(m[1].split('.')[1]||'').length,rest=m[2],t0=0,dur=1400,delay=450;
-    n.nodeValue=(0).toFixed(dec)+rest;
+  // hero ratings: count up from zero once, in the page's number format, ending on the exact value
+  [].forEach.call(document.querySelectorAll('.hero .trust data.n'),function(el){
+    var f=el._fmt,to=+el.value,final=el.textContent,t0=0,dur=1400,delay=450;if(!f)return;
+    el.textContent=f.format(0);
     function step(t){if(!t0)t0=t;var p=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-p,3);
-      n.nodeValue=(to*e).toFixed(dec)+rest;if(p<1)requestAnimationFrame(step);else n.nodeValue=m[1]+rest}
+      el.textContent=p<1?f.format(to*e):final;if(p<1)requestAnimationFrame(step)}
     setTimeout(function(){requestAnimationFrame(step)},delay);
   });
 })();
@@ -313,3 +341,23 @@ document.documentElement.classList.add('js');
   if('IntersectionObserver' in window)new IntersectionObserver(function(e){seen=e[0].isIntersecting;schedule()},{threshold:.2}).observe(fan);
   schedule();
 })();
+
+(function(){
+  // FAQ: a question opens and closes smoothly (the height eases) instead of jumping. A click mid-way turns it
+  // round from where it is. With reduced motion the native <details> toggle is left alone.
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches||!Element.prototype.animate)return;
+  [].forEach.call(document.querySelectorAll('.acc details'),function(d){
+    var s=d.querySelector('summary'),anim=null,closing=false;
+    s.addEventListener('click',function(e){e.preventDefault();
+      var from=d.offsetHeight,opening=!d.open||closing;
+      if(anim)anim.cancel();
+      if(opening){closing=false;d.open=true}else closing=true;
+      var to=opening?d.offsetHeight:s.offsetHeight+(d.offsetHeight-d.clientHeight);
+      d.style.overflow='hidden';
+      anim=d.animate({height:[from+'px',to+'px']},{duration:opening?360:280,easing:'cubic-bezier(.2,.8,.2,1)'});
+      anim.onfinish=function(){anim=null;d.style.overflow='';if(closing){closing=false;d.open=false}};
+    });
+  });
+})();
+
+});

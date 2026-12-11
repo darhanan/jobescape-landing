@@ -38,24 +38,48 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .nav{position:sticky;top:0;z-index:20;background:var(--nav-bg);-webkit-backdrop-filter:saturate(1.6) blur(14px);backdrop-filter:saturate(1.6) blur(14px);border-bottom:1px solid transparent;transition:border-color .2s}
 .nav.scrolled{border-bottom-color:var(--line)}
 .nav .wrap{height:56px;display:flex;align-items:center;gap:12px}
-.logo{display:flex;align-items:center;gap:8px;font-weight:700;font-size:18px;letter-spacing:-.01em;margin-right:auto}
+.nav .wrap>*{flex:none}
+.logo{display:flex;align-items:center;gap:8px;font-weight:700;font-size:18px;letter-spacing:-.01em;margin-inline-end:auto}
 .logo svg{width:28px;height:28px;color:var(--brand)}
 .links{display:none}
-.login{display:flex;align-items:center;height:40px;padding:0 12px;border-radius:var(--r-s);font-weight:500;font-size:16px}
+.login{display:none;align-items:center;height:40px;padding:0 12px;border-radius:var(--r-s);font-weight:500;font-size:16px;white-space:nowrap}
 .login:hover{background:var(--sunk)}
 .burger{width:40px;height:40px;border-radius:var(--r-s);display:flex;align-items:center;justify-content:center}
 .burger:hover{background:var(--sunk)}
 .nav .cta-sm{display:none}
 
+/* ---------- language: a pill with the globe and the code; the list opens under it ---------- */
+.lang{position:relative}
+.lang-btn{display:flex;align-items:center;gap:6px;height:36px;padding:0 12px;border:1px solid var(--line);border-radius:var(--r-full);font-size:14px;font-weight:600;letter-spacing:.01em;white-space:nowrap;transition:background .15s,border-color .15s}
+.lang-btn:hover{background:var(--sunk)}
+.lang-btn .i{width:16px;height:16px}
+.vc .nav:not(.scrolled):not(:has(.burger[aria-expanded="true"])) .lang-btn{border-color:var(--on-dark-line)}
+.vc .nav:not(.scrolled):not(:has(.burger[aria-expanded="true"])) .lang-btn:hover{background:rgba(255,255,255,.16)}
+/* phone: a panel the width of the screen under the nav; 768+: a card under the pill */
+.lang-menu{position:fixed;top:60px;left:max(8px,env(safe-area-inset-left,0px));right:max(8px,env(safe-area-inset-right,0px));z-index:30;
+  max-height:calc(100svh - 76px);overflow:auto;overscroll-behavior:contain;padding:8px;border-radius:var(--r-m);background:var(--surface);color:var(--fg);
+  border:1px solid var(--line);box-shadow:0 2px 8px rgba(0,0,0,.06),0 24px 48px -16px rgba(24,24,27,.28)}
+.lang-menu[hidden]{display:none}
+.lang-title{margin:6px 10px 6px;font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.lang-menu ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:2px}
+.lang-menu a{display:flex;align-items:center;min-height:44px;padding:8px 10px;border-radius:var(--r-s);font-size:15px;line-height:1.25;color:var(--fg)}
+.lang-menu a:hover{background:var(--sunk)}
+.lang-menu a[aria-current]{background:var(--accent-soft);color:var(--accent-ink);font-weight:600}
+@media (min-width:768px){
+  .lang-menu{position:absolute;top:calc(100% + 10px);left:auto;right:0;width:min(520px,calc(100vw - 32px));max-height:min(calc(100vh - 96px),640px)}
+  [dir="rtl"] .lang-menu{right:auto;left:0}
+  .lang-menu ul{grid-template-columns:repeat(3,1fr)}
+}
+
 /* ---------- buttons ---------- */
-.btn{position:relative;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;gap:10px;height:56px;padding:0 28px;border-radius:var(--r-s);font-weight:600;font-size:17px;letter-spacing:-.005em;background:var(--accent);color:var(--on-dark);transition:background .15s,transform .15s var(--ease)}
+.btn{position:relative;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:56px;padding:8px 28px;text-align:center;line-height:1.2;border-radius:var(--r-s);font-weight:600;font-size:17px;letter-spacing:-.005em;background:var(--accent);color:var(--on-dark);transition:background .15s,transform .15s var(--ease)}
 .btn:hover{background:var(--accent-h)}
 .btn:active{transform:scale(.98);background:var(--accent-h)}
 .btn .i{transition:transform .2s var(--ease)}
 .btn:hover .i{transform:translateX(3px)}
 .btn .ripple{position:absolute;border-radius:var(--r-full);background:var(--on-dark-line);transform:scale(0);animation:ripple .6s var(--ease) forwards;pointer-events:none}
 @keyframes ripple{to{transform:scale(1);opacity:0}}
-.btn-sm{height:40px;padding:0 16px;font-size:15px}
+.btn-sm{min-height:40px;padding:0 16px;font-size:15px;white-space:nowrap}
 
 /* ---------- hero: copy + one-card-at-a-time tool carousel ---------- */
 /* phone: exactly one screen tall; the copy sits on top, the logo carousel fills the free space under it */
@@ -72,6 +96,9 @@ h1{margin:0;font-size:clamp(30px,9.2vw,38px);line-height:1.08;font-weight:700;le
 /* the four tools in the headline, in the accent color */
 .hl{color:var(--accent)}
 h1{text-wrap:balance}
+h1,h2,h3,.tile-p>b,.rev-t,.pc-btn,.btn{overflow-wrap:break-word;hyphens:auto}
+/* Japanese has no spaces: break lines between phrases, not inside a word (Chrome 119+; others wrap as before) */
+:lang(ja) :is(h1,h2,h3,.sub,.lead,.kicker,.tile-p>b,.rev-t,.final p){word-break:auto-phrase}
 .sub{margin:0 auto;font-size:19px;line-height:1.45;color:var(--fg-2);max-width:30ch;text-wrap:balance}
 .cta-block{display:flex;flex-direction:column;gap:10px;width:100%;margin-top:8px}
 /* phone: the hero's Start quiz lives in the bar pinned to the bottom of the screen (.sticky), so not here */
@@ -165,12 +192,19 @@ h1{text-wrap:balance}
   /* full-width layout: content runs edge to edge, only the side gutters (--gx) stay */
   .wrap{max-width:none}
   .nav .wrap{height:72px;gap:8px}
-  .links{display:flex;gap:4px;margin-right:12px}
-  .links a{height:40px;display:flex;align-items:center;padding:0 12px;border-radius:var(--r-s);font-size:16px;font-weight:500;color:var(--fg-2)}
+  .login{display:flex}
+  .links{display:flex;gap:4px;margin-inline-end:12px}
+  .links a{white-space:nowrap;height:40px;display:flex;align-items:center;padding:0 12px;border-radius:var(--r-s);font-size:16px;font-weight:500;color:var(--fg-2)}
   .links a:hover{background:var(--sunk);color:var(--fg)}
   .burger{display:none}
   .nav .cta-sm{display:inline-flex}
   .sheet{display:none}
+  /* tablet, or a language with long nav words: the links don't fit next to language, Log in and Start,
+     so they go into the menu sheet (main.js measures and sets .compact) */
+  .nav.compact .links{display:none}
+  .nav.compact .burger{display:flex}
+  .nav.compact~.sheet{display:flex;inset:72px 0 0 0}
+  .sheet .sheet-login{display:none}
   h1,.hero h1{font-size:64px;line-height:1.04}
   .sub{font-size:21px;max-width:34ch;text-wrap:pretty}
   .trust b{font-size:22px}
@@ -248,8 +282,8 @@ section[id]{scroll-margin-top:56px}
 .tile-p.wide img{left:50%;top:auto;bottom:-8%;width:auto;height:130%;aspect-ratio:1/1;translate:-50% 0;
   -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 16%,#000 84%,transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 16%,#000 84%,transparent 100%)}
 .tile-p:hover img{transform:scale(1.05)}
-.tile-p>b{position:absolute;top:14px;left:16px;right:16px;font-size:18px;font-weight:600;line-height:1.2;letter-spacing:-.015em}
-.tile-p.wide>b{top:18px;left:20px;font-size:22px}
+.tile-p>b{position:absolute;top:14px;inset-inline:16px;font-size:18px;font-weight:600;line-height:1.2;letter-spacing:-.015em}
+.tile-p.wide>b{top:18px;inset-inline-start:20px;font-size:22px}
 
 /* ---- 5 · programs ---- */
 /* Cosmos-style carousel: every card sits in one grid cell (so all are as tall as the tallest) and main.js
@@ -270,7 +304,7 @@ section[id]{scroll-margin-top:56px}
 .pc:not(.on) h3{color:var(--muted)}
 .pc:not(.on) p{color:#A1A1AA}
 /* the button: our accent button, smaller; gray on the side cards */
-.pc-btn{margin-top:18px;height:44px;padding:0 22px;border-radius:var(--r-s);display:inline-flex;align-items:center;justify-content:center;
+.pc-btn{margin-top:18px;min-height:44px;padding:6px 22px;text-align:center;line-height:1.2;border-radius:var(--r-s);display:inline-flex;align-items:center;justify-content:center;
   font-size:16px;font-weight:600;background:var(--sunk);color:var(--muted);transition:background .5s,color .5s,transform .15s var(--ease)}
 .pc.on .pc-btn{background:var(--accent);color:var(--on-dark)}
 .pc.on .pc-btn:hover{background:var(--accent-h)}
@@ -336,7 +370,7 @@ section[id]{scroll-margin-top:56px}
 .rev-date{flex:none;font-size:14px;line-height:1.3;color:var(--muted);padding-top:3px}
 .rev .stars .i{width:20px;height:20px}
 .rev-t{margin:2px 0 0;font-size:17px;line-height:1.4;font-weight:600;letter-spacing:-.01em;color:var(--fg)}
-.rev blockquote{margin:0;flex:1;font-size:16px;line-height:1.6;color:var(--fg-3)}
+.rev blockquote{margin:0;flex:1;overflow-wrap:break-word;hyphens:auto;font-size:16px;line-height:1.6;color:var(--fg-3)}
 
 /* ---- 10 · FAQ ---- */
 /* one rounded card, inset dividers, a chevron that flips open */
@@ -348,7 +382,7 @@ section[id]{scroll-margin-top:56px}
 .acc summary:hover .i{color:var(--fg)}
 .acc details[open] summary .i{transform:rotate(180deg)}
 .acc summary:focus-visible{border-radius:var(--r-s)}
-.acc p{margin:-4px 0 20px;padding-right:36px;font-size:16px;line-height:1.6;color:var(--fg-3);max-width:62ch}
+.acc p{margin:-4px 0 20px;padding-inline-end:36px;font-size:16px;line-height:1.6;color:var(--fg-3);max-width:62ch}
 
 /* ---- 11 · final ---- */
 .final{position:relative;overflow:hidden;background:var(--surface);color:var(--fg);padding:88px 0 96px;text-align:center;isolation:isolate}
@@ -389,7 +423,7 @@ section[id]{scroll-margin-top:56px}
   .lead{font-size:19px}
   .sticky{display:none}
 
-  #product .sec-head{text-align:left;margin-left:0}
+  #product .sec-head{text-align:start;margin-inline-start:0}
   #product .wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);grid-template-areas:"head vid" "list vid";grid-template-rows:auto 1fr;column-gap:64px;align-items:start}
   #product .sec-head{grid-area:head;margin-bottom:28px}
   .eco{display:contents}
@@ -398,7 +432,7 @@ section[id]{scroll-margin-top:56px}
   .vid-pp{right:16px;bottom:16px}
   .eco-list{display:block;margin:0;padding:0;overflow:visible}
   .eco-list li+li{border-top:1px solid var(--line)}
-  .eco-list button{width:100%;height:auto;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:22px 0;border-radius:0;background:none;font-size:22px;font-weight:600;letter-spacing:-.015em;color:var(--muted);text-align:left;overflow:visible}
+  .eco-list button{width:100%;height:auto;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:22px 0;border-radius:0;background:none;font-size:22px;font-weight:600;letter-spacing:-.015em;color:var(--muted);text-align:start;white-space:normal;overflow:visible}
   .eco-list button .l{display:block}.eco-list button .s{display:none}
   .eco-list button>.i{display:block;flex:none;width:40px;height:40px;padding:10px;border-radius:var(--r-full);border:1px solid var(--line);color:var(--fg);transition:background .2s,color .2s,border-color .2s}
   .eco-list button:hover,.eco-list button[aria-selected="true"]{color:var(--fg);background:none;font-weight:600}
@@ -412,8 +446,8 @@ section[id]{scroll-margin-top:56px}
   .mosaic{grid-template-columns:repeat(4,1fr);grid-template-rows:calc(100cqw*320/1136) calc(100cqw*276/1136);gap:calc(100cqw*10/1136)}
   .tile-p,.tile-p.wide{aspect-ratio:auto}
   /* titles and their inset scale with the grid too, so a title never runs into the picture on a tablet */
-  .tile-p>b{top:calc(100cqw*20/1136);left:calc(100cqw*22/1136);font-size:clamp(15px,100cqw*22/1136,22px)}
-  .tile-p.wide>b{top:calc(100cqw*24/1136);left:calc(100cqw*26/1136);font-size:clamp(18px,100cqw*26/1136,26px)}
+  .tile-p>b{top:calc(100cqw*20/1136);inset-inline-start:calc(100cqw*22/1136);font-size:clamp(15px,100cqw*22/1136,22px)}
+  .tile-p.wide>b{top:calc(100cqw*24/1136);inset-inline-start:calc(100cqw*26/1136);font-size:clamp(18px,100cqw*26/1136,26px)}
 
   .pc-body{padding:22px 16px 16px}
   /* desktop: no carousel, the three programs stand in one row, all equal (main.js marks every card .on) */
@@ -426,14 +460,14 @@ section[id]{scroll-margin-top:56px}
   .steps{grid-template-columns:repeat(2,1fr);gap:20px}
 
   .cert{display:grid;grid-template-columns:1.1fr 1fr;gap:72px;align-items:center}
-  .cert-txt{text-align:left}
+  .cert-txt{text-align:start}
   /* keep the certificate from outgrowing its box on wide screens (certificate.jpg is 1200px, sharp at 2x) */
   .cert-media img{max-width:560px}
 
-  .rev-track{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;max-width:none;margin:0 auto;padding:0 var(--gx);overflow:visible}
+  .rev-track{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;max-width:none;margin:0 auto;padding:0 var(--gx);overflow:visible}
 
   .faq{display:grid;grid-template-columns:1fr 1.6fr;gap:72px;align-items:start}
-  .faq .sec-head{text-align:left;margin:0;position:sticky;top:112px}
+  .faq .sec-head{text-align:start;margin:0;position:sticky;top:112px}
   .acc{padding:8px 32px}
   .acc summary{font-size:18px;min-height:72px}
   .acc p{font-size:17px}
@@ -522,3 +556,12 @@ section[id]{scroll-margin-top:56px}
   /* revealed cards keep the reveal timing for opacity/translate/blur and add their own hover timing */
   .js .in>.step.r,.js .in>.rev.r{transition:opacity .7s var(--ease) var(--d,0ms),translate .7s var(--ease) var(--d,0ms),filter .7s var(--ease) var(--d,0ms),transform .35s var(--ease),box-shadow .35s var(--ease)}
 }
+
+/* ---------- right-to-left (Arabic, Hebrew) ----------
+   Arrows point the way the text runs. The review ticker keeps scrolling the same way (its loop maths uses
+   scrollLeft), only the text inside the cards runs right to left. The video's progress bar fills from the right. */
+[dir="rtl"] :is(.btn,.sheet a.l,.eco-list button)>.i{scale:-1 1}
+[dir="rtl"] .btn:hover .i{transform:translateX(-3px)}
+[dir="rtl"] .eco-list .bar i{transform-origin:right}
+[dir="rtl"] .rev-marquee{direction:ltr}
+[dir="rtl"] .rev-marquee .rev{direction:rtl}
