@@ -348,8 +348,6 @@ section[id]{scroll-margin-top:56px}
 /* who wrote it: avatar, name and place, date on the right */
 .rev-who{display:flex;align-items:flex-start;gap:12px;margin-bottom:6px}
 .ava{width:44px;height:44px;flex:none;border-radius:var(--r-full);background:var(--sunk);color:var(--muted);display:flex;align-items:center;justify-content:center;overflow:hidden}
-.ava .i{width:20px;height:20px}
-.ava img{width:100%;height:100%;object-fit:cover}
 .ava-i{background:var(--accent-soft);color:var(--accent-ink);font-size:15px;font-weight:600;letter-spacing:.01em}
 .rev .stars .i.off{color:var(--line)}
 .who{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;padding-top:2px}
@@ -495,16 +493,18 @@ section[id]{scroll-margin-top:56px}
   .js .in>.btn.r{transition:background .15s,transform .15s var(--ease),opacity .7s var(--ease) var(--d,0ms),translate .7s var(--ease) var(--d,0ms),filter .7s var(--ease) var(--d,0ms)}
 }
 
-/* ---------- reviews: an endless ticker ----------
-   main.js clones the cards once (clones are aria-hidden + inert), adds .on and sets --mq-dur from the width.
-   The track has the gap as right padding, so -50% lands exactly on the first clone. Hover or focus
-   stop it. Without JS or with reduced motion it stays the plain scroll row / grid. */
-@keyframes marquee{to{transform:translateX(-50%)}}
+/* ---------- reviews: an endless ticker you can swipe ----------
+   main.js clones the cards once (clones are aria-hidden + inert), adds .on and scrolls the row itself
+   (~40px/s). The row is a real scroll box, so a finger or trackpad can drag it either way; a touch, the
+   pointer or focus stops it, and it carries on a few seconds after you let go. The track has the gap as
+   right padding, so half its width lands exactly on the first clone (where the loop wraps).
+   Without JS or with reduced motion it stays the plain scroll row / grid. */
 @media (prefers-reduced-motion:no-preference){
-  .rev-marquee.on{overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 7%,#000 93%,transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 7%,#000 93%,transparent 100%)}
-  .rev-marquee.on .rev-track{display:flex;width:max-content;max-width:none;margin:0;gap:16px;padding:6px 16px 12px 0;overflow:visible;scroll-snap-type:none;animation:marquee var(--mq-dur,60s) linear infinite}
+  .rev-marquee.on{overflow-x:auto;overflow-y:hidden;scrollbar-width:none;overscroll-behavior-x:contain;
+    -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 7%,#000 93%,transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 7%,#000 93%,transparent 100%)}
+  .rev-marquee.on::-webkit-scrollbar{display:none}
+  .rev-marquee.on .rev-track{display:flex;width:max-content;max-width:none;margin:0;gap:16px;padding:6px 16px 12px 0;overflow:visible;scroll-snap-type:none}
   .rev-marquee.on .rev{flex:0 0 310px;scroll-snap-align:none}
-  .rev-marquee.on:hover .rev-track,.rev-marquee.on:focus-within .rev-track{animation-play-state:paused}
 }
 @media (prefers-reduced-motion:no-preference) and (min-width:768px){
   .rev-marquee.on .rev{flex-basis:400px}

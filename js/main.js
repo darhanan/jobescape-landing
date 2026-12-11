@@ -157,19 +157,41 @@ document.documentElement.classList.add('js');
   var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
   if(reduce)return;
 
-  // 8 · reviews ticker: clone the cards once so the row loops; speed stays ~40px/s at any width
+  // 8 · reviews ticker: clone the cards once so the row loops, then scroll the row ~40px/s. It is a real
+  // scroll box, so it can be swiped or dragged either way. A finger on it, the mouse over it or focus in it
+  // stops it; it carries on 2.5s after the last touch or swipe. Half the track width is the loop point.
   var mq=document.getElementById('revMq'),track=document.getElementById('revTrack');
   if(mq&&track){
     [].slice.call(track.children).forEach(function(c){var k=c.cloneNode(true);
       k.setAttribute('aria-hidden','true');k.setAttribute('inert','');track.appendChild(k)});
     mq.classList.add('on');
-    var setDur=function(){track.style.setProperty('--mq-dur',Math.max(30,Math.round(track.scrollWidth/2/40))+'s')};
-    setDur();window.addEventListener('resize',setDur);
-    // off screen the animation has nothing to show: pause it. The track is now far wider than the screen,
-    // so the reveal's 20% threshold would never hit; reveal the cards when the container shows instead.
-    if('IntersectionObserver' in window)new IntersectionObserver(function(e){var v=e[0].isIntersecting;
-      track.style.animationPlayState=v?'':'paused';if(v)track.classList.add('in')},{threshold:.2}).observe(mq);
-    else track.classList.add('in');
+    var SPEED=40,IDLE=2500,pos=0,set=-1,last=0,raf=0,seen=false,hover=false,touching=false,focus=false,until=0;
+    var half=function(){return track.offsetWidth/2};
+    // keep the position inside the first copy; move into the second copy when close to the start,
+    // so there is always room to swipe back as well as forward
+    var wrap=function(){var h=half(),x=mq.scrollLeft;if(x>=h)x-=h;if(x<mq.clientWidth)x+=h;if(x!==mq.scrollLeft)mq.scrollLeft=set=x;pos=x};
+    var held=function(){return hover||touching||focus||document.hidden||performance.now()<until};
+    var frame=function(t){raf=requestAnimationFrame(frame);var dt=last?Math.min(.05,(t-last)/1000):0;last=t;
+      // moved by someone else (a trackpad or wheel) since our last step: that's the reader, so wait
+      if(set>=0&&Math.abs(mq.scrollLeft-set)>1){until=performance.now()+IDLE;set=mq.scrollLeft}
+      if(held()){pos=set=mq.scrollLeft;return}
+      pos+=SPEED*dt;var h=half();if(pos>=h)pos-=h;var x=Math.round(pos);if(x!==mq.scrollLeft){mq.scrollLeft=x;set=mq.scrollLeft}};
+    var start=function(){if(!raf){last=0;raf=requestAnimationFrame(frame)}};
+    var stop=function(){cancelAnimationFrame(raf);raf=0};
+    // a scroll we did not make is the reader swiping: wait, and keep the loop seamless once they let go
+    mq.addEventListener('scroll',function(){if(Math.abs(mq.scrollLeft-set)>1){until=performance.now()+IDLE;if(!touching)wrap()}},{passive:true});
+    mq.addEventListener('touchstart',function(){touching=true;wrap()},{passive:true});
+    var release=function(){touching=false;until=performance.now()+IDLE};
+    mq.addEventListener('touchend',release,{passive:true});mq.addEventListener('touchcancel',release,{passive:true});
+    mq.addEventListener('pointerenter',function(e){if(e.pointerType==='mouse'){hover=true;wrap()}});
+    mq.addEventListener('pointerleave',function(e){if(e.pointerType==='mouse')hover=false});
+    mq.addEventListener('focusin',function(){focus=true});
+    mq.addEventListener('focusout',function(e){if(!mq.contains(e.relatedTarget))focus=false});
+    // runs only while on screen. The track is far wider than the screen, so the reveal's 20% threshold
+    // would never hit; reveal the cards when the container shows instead.
+    if('IntersectionObserver' in window)new IntersectionObserver(function(e){seen=e[0].isIntersecting;
+      if(seen){track.classList.add('in');start()}else stop()},{threshold:.2}).observe(mq);
+    else{track.classList.add('in');start()}
   }
 
   // hero ratings: count up from zero once, keeping the exact final text
