@@ -496,18 +496,19 @@ section[id]{scroll-margin-top:56px}
 /* ---------- reviews: an endless ticker you can swipe ----------
    main.js clones the cards once (clones are aria-hidden + inert), adds .on and scrolls the row itself
    (~40px/s). The row is a real scroll box, so a finger or trackpad can drag it either way; a touch, the
-   pointer or focus stops it, and it carries on a few seconds after you let go. The track has the gap as
-   right padding, so half its width lands exactly on the first clone (where the loop wraps).
+   pointer or focus stops it, and it carries on a few seconds after you let go. The loop point is the
+   first clone's offset (measured in JS), so the track's own width doesn't matter.
    Without JS or with reduced motion it stays the plain scroll row / grid. */
 @media (prefers-reduced-motion:no-preference){
   .rev-marquee.on{overflow-x:auto;overflow-y:hidden;scrollbar-width:none;overscroll-behavior-x:contain;
     -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 7%,#000 93%,transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 7%,#000 93%,transparent 100%)}
   .rev-marquee.on::-webkit-scrollbar{display:none}
   .rev-marquee.on .rev-track{display:flex;width:max-content;max-width:none;margin:0;gap:16px;padding:6px 16px 12px 0;overflow:visible;scroll-snap-type:none}
-  .rev-marquee.on .rev{flex:0 0 310px;scroll-snap-align:none}
+  /* a fixed width too, not only flex-basis: Safari sizes a max-content flex row from the cards' text on one line */
+  .rev-marquee.on .rev{flex:0 0 310px;width:310px;scroll-snap-align:none}
 }
 @media (prefers-reduced-motion:no-preference) and (min-width:768px){
-  .rev-marquee.on .rev{flex-basis:400px}
+  .rev-marquee.on .rev{flex-basis:400px;width:400px}
 }
 
 /* ---------- small motion across the page (all off with reduced motion) ---------- */

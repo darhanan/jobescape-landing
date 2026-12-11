@@ -159,24 +159,33 @@ document.documentElement.classList.add('js');
 
   // 8 · reviews ticker: clone the cards once so the row loops, then scroll the row ~40px/s. It is a real
   // scroll box, so it can be swiped or dragged either way. A finger on it, the mouse over it or focus in it
-  // stops it; it carries on 2.5s after the last touch or swipe. Half the track width is the loop point.
+  // stops it; it carries on 2.5s after the last touch or swipe.
+  // The loop length is measured from the first card to its first clone, not from the track's width: Safari
+  // can size the track far wider than its cards, and half of that lands on empty space (the row vanished).
   var mq=document.getElementById('revMq'),track=document.getElementById('revTrack');
   if(mq&&track){
-    [].slice.call(track.children).forEach(function(c){var k=c.cloneNode(true);
-      k.setAttribute('aria-hidden','true');k.setAttribute('inert','');track.appendChild(k)});
-    mq.classList.add('on');
+    var cards=[].slice.call(track.children),first=null;
+    var copy=function(){cards.forEach(function(c){var k=c.cloneNode(true);
+      k.setAttribute('aria-hidden','true');k.setAttribute('inert','');track.appendChild(k);first=first||k})};
+    mq.classList.add('on');copy();
+    var len=function(){return first.offsetLeft-cards[0].offsetLeft},sets=2;
+    // enough copies that one loop plus the screen fits, so the row never runs out on wide monitors.
+    // Checked when the row shows and on resize, not now: Safari may run this before the CSS applies.
+    var fill=function(){var L=len(),W=Math.max(screen.width||0,mq.clientWidth);
+      while(L>0&&sets*L<L+W+32&&sets<6){copy();sets++}};
+    addEventListener('resize',fill);
     var SPEED=40,IDLE=2500,pos=0,set=-1,last=0,raf=0,seen=false,hover=false,touching=false,focus=false,until=0;
-    var half=function(){return track.offsetWidth/2};
-    // keep the position inside the first copy; move into the second copy when close to the start,
-    // so there is always room to swipe back as well as forward
-    var wrap=function(){var h=half(),x=mq.scrollLeft;if(x>=h)x-=h;if(x<mq.clientWidth)x+=h;if(x!==mq.scrollLeft)mq.scrollLeft=set=x;pos=x};
+    // jump to the same view in the copy nearest the middle of the row, so there is room to swipe either way
+    var wrap=function(){var L=len();if(L<=0)return;var max=mq.scrollWidth-mq.clientWidth,mid=max/2,x=mq.scrollLeft%L,best=x;
+      for(var y=x+L;y<=max;y+=L)if(Math.abs(y-mid)<Math.abs(best-mid))best=y;
+      if(Math.abs(best-mq.scrollLeft)>1)mq.scrollLeft=set=best;pos=mq.scrollLeft};
     var held=function(){return hover||touching||focus||document.hidden||performance.now()<until};
     var frame=function(t){raf=requestAnimationFrame(frame);var dt=last?Math.min(.05,(t-last)/1000):0;last=t;
       // moved by someone else (a trackpad or wheel) since our last step: that's the reader, so wait
       if(set>=0&&Math.abs(mq.scrollLeft-set)>1){until=performance.now()+IDLE;set=mq.scrollLeft}
       if(held()){pos=set=mq.scrollLeft;return}
-      pos+=SPEED*dt;var h=half();if(pos>=h)pos-=h;var x=Math.round(pos);if(x!==mq.scrollLeft){mq.scrollLeft=x;set=mq.scrollLeft}};
-    var start=function(){if(!raf){last=0;raf=requestAnimationFrame(frame)}};
+      pos+=SPEED*dt;var L=len();if(L>0&&pos>=L)pos%=L;var x=Math.round(pos);if(x!==mq.scrollLeft){mq.scrollLeft=x;set=mq.scrollLeft}};
+    var start=function(){fill();if(!raf){last=0;raf=requestAnimationFrame(frame)}};
     var stop=function(){cancelAnimationFrame(raf);raf=0};
     // a scroll we did not make is the reader swiping: wait, and keep the loop seamless once they let go
     mq.addEventListener('scroll',function(){if(Math.abs(mq.scrollLeft-set)>1){until=performance.now()+IDLE;if(!touching)wrap()}},{passive:true});
