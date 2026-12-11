@@ -162,37 +162,44 @@ document.documentElement.classList.add('js');
   // stops it; it carries on 2.5s after the last touch or swipe.
   // The loop length is measured from the first card to its first clone, not from the track's width: Safari
   // can size the track far wider than its cards, and half of that lands on empty space (the row vanished).
+  // The row holds 7+ copies and starts in the middle one, so even a hard fling never reaches an end. Its
+  // position is never moved while a finger is on it or it is still gliding: setting scrollLeft during a
+  // momentum scroll made the cards blink out on phones. It is re-centred only once the row has come to rest.
   var mq=document.getElementById('revMq'),track=document.getElementById('revTrack');
   if(mq&&track){
-    var cards=[].slice.call(track.children),first=null;
+    var cards=[].slice.call(track.children),first=null,sets=1;
     var copy=function(){cards.forEach(function(c){var k=c.cloneNode(true);
-      k.setAttribute('aria-hidden','true');k.setAttribute('inert','');track.appendChild(k);first=first||k})};
+      k.setAttribute('aria-hidden','true');k.setAttribute('inert','');track.appendChild(k);first=first||k});sets++};
     mq.classList.add('on');copy();
-    var len=function(){return first.offsetLeft-cards[0].offsetLeft},sets=2;
-    // enough copies that one loop plus the screen fits, so the row never runs out on wide monitors.
+    var len=function(){return first.offsetLeft-cards[0].offsetLeft};
+    // the middle copy, one loop and the widest screen must fit after it (wide monitors).
     // Checked when the row shows and on resize, not now: Safari may run this before the CSS applies.
     var fill=function(){var L=len(),W=Math.max(screen.width||0,mq.clientWidth);
-      while(L>0&&sets*L<L+W+32&&sets<6){copy();sets++}};
+      while(L>0&&sets<12&&(sets<7||(Math.floor(sets/2)+1)*L+W+32>sets*L))copy()};
     addEventListener('resize',fill);
-    var SPEED=40,IDLE=2500,pos=0,set=-1,last=0,raf=0,seen=false,hover=false,touching=false,focus=false,until=0;
-    // jump to the same view in the copy nearest the middle of the row, so there is room to swipe either way
-    var wrap=function(){var L=len();if(L<=0)return;var max=mq.scrollWidth-mq.clientWidth,mid=max/2,x=mq.scrollLeft%L,best=x;
-      for(var y=x+L;y<=max;y+=L)if(Math.abs(y-mid)<Math.abs(best-mid))best=y;
-      if(Math.abs(best-mq.scrollLeft)>1)mq.scrollLeft=set=best;pos=mq.scrollLeft};
+    var SPEED=40,IDLE=2500,pos=0,set=-1,last=0,raf=0,seen=false,hover=false,touching=false,focus=false,until=0,centred=false,rest=0;
+    // the same view in the middle copy
+    var centre=function(){var L=len();if(L<=0)return;var x=mq.scrollLeft,to=Math.floor(sets/2)*L+(x%L+L)%L;
+      if(Math.abs(to-x)>1)mq.scrollLeft=set=to;pos=mq.scrollLeft};
+    // once at rest: re-centre only if the reader has swiped close to either end
+    var settle=function(){clearTimeout(rest);rest=setTimeout(function(){if(touching)return;var L=len(),x=mq.scrollLeft;
+      if(x<L||x>mq.scrollWidth-mq.clientWidth-L)centre()},250)};
     var held=function(){return hover||touching||focus||document.hidden||performance.now()<until};
     var frame=function(t){raf=requestAnimationFrame(frame);var dt=last?Math.min(.05,(t-last)/1000):0;last=t;
       // moved by someone else (a trackpad or wheel) since our last step: that's the reader, so wait
       if(set>=0&&Math.abs(mq.scrollLeft-set)>1){until=performance.now()+IDLE;set=mq.scrollLeft}
       if(held()){pos=set=mq.scrollLeft;return}
-      pos+=SPEED*dt;var L=len();if(L>0&&pos>=L)pos%=L;var x=Math.round(pos);if(x!==mq.scrollLeft){mq.scrollLeft=x;set=mq.scrollLeft}};
-    var start=function(){fill();if(!raf){last=0;raf=requestAnimationFrame(frame)}};
+      // running on its own: past the end of the middle copy, step back one loop (the view is identical)
+      pos+=SPEED*dt;var L=len(),m=Math.floor(sets/2)*L;if(L>0&&(pos>=m+L||pos<m))pos=m+(pos%L+L)%L;
+      var x=Math.round(pos);if(x!==mq.scrollLeft){mq.scrollLeft=x;set=mq.scrollLeft}};
+    var start=function(){fill();if(!centred&&len()>0){centre();centred=true}if(!raf){last=0;raf=requestAnimationFrame(frame)}};
     var stop=function(){cancelAnimationFrame(raf);raf=0};
-    // a scroll we did not make is the reader swiping: wait, and keep the loop seamless once they let go
-    mq.addEventListener('scroll',function(){if(Math.abs(mq.scrollLeft-set)>1){until=performance.now()+IDLE;if(!touching)wrap()}},{passive:true});
-    mq.addEventListener('touchstart',function(){touching=true;wrap()},{passive:true});
-    var release=function(){touching=false;until=performance.now()+IDLE};
+    // a scroll we did not make is the reader swiping (or the glide after it): wait, and re-centre at rest
+    mq.addEventListener('scroll',function(){if(Math.abs(mq.scrollLeft-set)>1){until=performance.now()+IDLE;settle()}},{passive:true});
+    mq.addEventListener('touchstart',function(){touching=true;clearTimeout(rest)},{passive:true});
+    var release=function(){touching=false;until=performance.now()+IDLE;settle()};
     mq.addEventListener('touchend',release,{passive:true});mq.addEventListener('touchcancel',release,{passive:true});
-    mq.addEventListener('pointerenter',function(e){if(e.pointerType==='mouse'){hover=true;wrap()}});
+    mq.addEventListener('pointerenter',function(e){if(e.pointerType==='mouse')hover=true});
     mq.addEventListener('pointerleave',function(e){if(e.pointerType==='mouse')hover=false});
     mq.addEventListener('focusin',function(){focus=true});
     mq.addEventListener('focusout',function(e){if(!mq.contains(e.relatedTarget))focus=false});
